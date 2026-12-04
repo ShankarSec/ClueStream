@@ -1,0 +1,27 @@
+title: Rundll32 Executing Script Or Remote Content
+id: 90705820-cf1b-5cc8-bdbc-5f783ae6ee06
+status: experimental
+description: rundll32 with javascript:, mshtml or a URL runs attacker script through a signed binary.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - rundll32
+  sel_bad:
+    CommandLine|contains:
+    - 'javascript:'
+    - RunHTMLApplication
+    - mshtml,
+    - http://
+    - https://
+  condition: selection and sel_bad
+falsepositives:
+- None known
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1218.011

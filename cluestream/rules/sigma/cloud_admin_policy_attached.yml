@@ -1,0 +1,16 @@
+title: Administrator Policy Attached To A Cloud User
+id: 7a8b9ca5-9c1d-4e3a-bf59-6e2a4b3c8f09
+status: stable
+description: A user policy granting administrator-level access was attached in the cloud account.
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event: PutUserPolicy
+    policy|contains: 'Administrator'
+  condition: selection
+level: high
+tags:
+  - attack.privilege_escalation
+  - attack.t1098

@@ -1,0 +1,21 @@
+title: Request Referencing Cloud Metadata Service
+id: 679697df-3c4c-593c-aedb-a10b43608814
+status: experimental
+description: Server-side request forgery against the instance metadata service can steal cloud credentials.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: webserver
+detection:
+  selection:
+    request|contains:
+    - 169.254.169.254
+    - metadata.google.internal
+    - 100.100.100.200
+  condition: selection
+falsepositives:
+- Monitoring that legitimately probes metadata
+level: high
+tags:
+- attack.credential_access
+- attack.t1552

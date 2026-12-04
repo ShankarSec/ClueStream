@@ -1,0 +1,23 @@
+title: Domain Reconnaissance Commands
+id: 93200b71-add4-594b-8f65-057ea94c8f4a
+status: experimental
+description: These commands enumerate domain controllers, trusts and privileged groups after initial access.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - nltest /dclist
+    - nltest /domain_trusts
+    - net group "domain admins" /domain
+    - net group "enterprise admins" /domain
+  condition: selection
+falsepositives:
+- Administrators
+level: medium
+tags:
+- attack.discovery
+- attack.t1087

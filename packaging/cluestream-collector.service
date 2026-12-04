@@ -1,0 +1,26 @@
+[Unit]
+Description=CLUESTREAM live API, dashboard and log collectors
+Documentation=https://github.com/ShankarSec/ClueStream
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cluestream
+Group=cluestream
+WorkingDirectory=/opt/cluestream
+Environment=CLUESTREAM_CONFIG=/opt/cluestream/config_collect.yaml
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/cluestream/.venv/bin/cluestream live --no-browser
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/cluestream
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

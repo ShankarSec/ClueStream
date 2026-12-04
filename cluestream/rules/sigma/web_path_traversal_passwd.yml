@@ -1,0 +1,23 @@
+title: Path Traversal Towards System Files
+id: af429ecd-8037-5e00-bab2-e23beb0c6395
+status: experimental
+description: Directory-traversal sequences aimed at well-known system files indicate file disclosure attempts.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: webserver
+detection:
+  selection:
+    request|contains:
+    - ../../etc/passwd
+    - ..%2f..%2fetc%2fpasswd
+    - '....//....//etc/passwd'
+    - ..\..\windows\win.ini
+    - /etc/passwd%00
+  condition: selection
+falsepositives:
+- Authorised scanning
+level: high
+tags:
+- attack.initial_access
+- attack.t1190

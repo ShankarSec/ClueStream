@@ -1,0 +1,21 @@
+title: Log4Shell JNDI Lookup In Request
+id: bcca0965-0bcf-5ff3-bbca-797deb7926a4
+status: experimental
+description: A JNDI lookup string in a request is the exploit pattern for Log4Shell (CVE-2021-44228).
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: webserver
+detection:
+  selection:
+    request|contains:
+    - '${jndi:'
+    - '%24%7bjndi'
+    - ${${lower:j}ndi
+  condition: selection
+falsepositives:
+- Scanners run by the security team
+level: critical
+tags:
+- attack.initial_access
+- attack.t1190

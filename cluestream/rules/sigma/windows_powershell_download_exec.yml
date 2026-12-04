@@ -1,0 +1,28 @@
+title: PowerShell Download And Execute
+id: ac38608e-4261-5b0c-8d6d-32bf35e170b1
+status: experimental
+description: PowerShell downloads content and evaluates it in one command, the classic cradle pattern.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_main:
+    CommandLine|contains:
+    - downloadstring(
+    - downloadfile(
+    - invoke-webrequest
+    - 'iwr '
+    - start-bitstransfer
+  selection_extra:
+    CommandLine|contains:
+    - iex
+    - invoke-expression
+  condition: selection_main and selection_extra
+falsepositives:
+- Installer bootstrap scripts
+level: high
+tags:
+- attack.execution
+- attack.t1059.001

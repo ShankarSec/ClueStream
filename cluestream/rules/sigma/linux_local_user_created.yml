@@ -1,0 +1,16 @@
+title: Local User Account Created
+id: 1b2c3d4e-5f60-4a71-8b82-9c0d1e2f3a10
+status: stable
+description: useradd created a local account. Confirm it was an approved change.
+logsource:
+  product: linux
+detection:
+  selection:
+    service: useradd
+  condition: selection
+falsepositives:
+  - Provisioning and onboarding
+level: low
+tags:
+  - attack.persistence
+  - attack.t1136.001

@@ -1,0 +1,17 @@
+title: Cloud Access Key Created
+id: 4f6a8b94-8b0c-4d29-ae48-5d1f3a2b7e08
+status: stable
+description: A long-lived cloud access key was created, a common persistence step after account compromise.
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event: CreateAccessKey
+  condition: selection
+falsepositives:
+  - Planned credential rotation
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1098

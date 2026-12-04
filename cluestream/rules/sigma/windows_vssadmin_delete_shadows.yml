@@ -1,0 +1,23 @@
+title: Volume Shadow Copies Deleted
+id: b27a64a8-30f0-5585-8b9a-1d5a50f75ffd
+status: experimental
+description: Deleting shadow copies or backup catalogs removes recovery options and is typical ransomware preparation.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - vssadmin delete shadows
+    - vssadmin.exe delete shadows
+    - wmic shadowcopy delete
+    - wbadmin delete catalog
+  condition: selection
+falsepositives:
+- Storage maintenance scripts
+level: critical
+tags:
+- attack.impact
+- attack.t1490

@@ -1,0 +1,18 @@
+title: Interactive Exec Into Kubernetes Pod
+id: e3e23fed-35be-5a72-9c58-f80483a028fd
+status: experimental
+description: Exec into a pod gives an interactive shell inside the cluster workload.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  product: kubernetes
+detection:
+  selection:
+    audit_action: create:pods/exec
+  condition: selection
+falsepositives:
+- Debugging by cluster admins
+level: high
+tags:
+- attack.execution
+- attack.t1609

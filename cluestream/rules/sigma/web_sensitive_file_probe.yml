@@ -1,0 +1,22 @@
+title: Web Request For Sensitive Configuration File
+id: 6d0e1f3a-3b5c-4f0e-9a41-0c1d7a2b9e01
+status: stable
+description: A client requested a file that commonly holds secrets or configuration (.env, .git, wp-config, backups).
+logsource:
+  category: webserver
+detection:
+  selection:
+    request|contains:
+      - '/.env'
+      - '/.git/'
+      - 'wp-config'
+      - '/.aws/credentials'
+      - '/.ssh/id_rsa'
+      - '/backup.sql'
+  condition: selection
+falsepositives:
+  - Authorised vulnerability scans
+level: medium
+tags:
+  - attack.initial_access
+  - attack.t1190

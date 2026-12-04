@@ -1,0 +1,37 @@
+name: Windows CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    name: Windows install and CLI (Paths containing spaces)
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        include:
+          - os: windows-2022
+          - os: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Create isolated virtualenv
+        shell: pwsh
+        run: python -m venv .venv
+      - name: Install project and test dependencies
+        shell: pwsh
+        run: .venv\Scripts\python -m pip install -e '.[dev,test]'
+      - name: Run regression suite
+        shell: pwsh
+        run: .venv\Scripts\python -m pytest -q
+      - name: Build wheel with spaces in the working path
+        shell: cmd
+        run: .venv\Scripts\python -m build --wheel
+      - name: Check console batch entry point under cp1252
+        shell: cmd
+        run: run_cluestream.bat version

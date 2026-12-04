@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cluestream"
+dynamic = ["version"]
+description = "CLUESTREAM - offline and live security investigation and evidence intelligence platform"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Shankar M" }]
+requires-python = ">=3.10"
+dependencies = [
+  "PyYAML>=6.0",
+  "fpdf2>=2.8",
+  "fonttools>=4.40",
+  "python-docx>=1.1",
+]
+
+[project.optional-dependencies]
+# Developer tooling (linters, test runner). NOT installed for normal users.
+dev = ["pytest>=7.0", "pyflakes>=3.0", "pip-audit>=2.7.0"]
+# Test-only imports that are not needed at runtime (e.g. PDF verification).
+test = ["pytest>=7.0", "pypdf>=4.0"]
+[project.scripts]
+cluestream = "cluestream.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "cluestream.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["cluestream*"]
+
+[tool.setuptools.package-data]
+cluestream = ["assets/*.ttf", "assets/*.txt", "data/*.json", "rules/sigma/*.yml", "reporting/templates/*.css", "web/static/*.js", "web/static/*.html", "web/static/*.png", "collector-config/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

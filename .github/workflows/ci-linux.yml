@@ -1,0 +1,57 @@
+name: Linux CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ubuntu:
+    name: Python and regression suite
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install project, test and build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev,test]'
+          python -m pip install pytest-cov build twine
+      - name: Static checks
+        run: python -m pyflakes cluestream
+      - name: Dependency vulnerability audit
+        run: pip-audit
+      - name: Regression suite and coverage report
+        run: python -m pytest -q --cov=cluestream --cov-report=term-missing
+      - name: CLI smoke analysis
+        run: cluestream analyze samples/auth_sample.log --json --txt --html --docx --pdf -o "${RUNNER_TEMP}/cluestream-ci"
+      - name: Build wheel and sdist
+        run: python -m build --outdir "${RUNNER_TEMP}/dist"
+      - name: Check distribution metadata
+        run: twine check "${RUNNER_TEMP}"/dist/*
+      - name: Verify isolated Linux installer
+        run: |
+          mkdir -p "${RUNNER_TEMP}/install-prefix" "${RUNNER_TEMP}/install-etc"
+          NO_USER=1 \
+            CLUESTREAM_PREFIX="${RUNNER_TEMP}/install-prefix" \
+            CLUESTREAM_ETC="${RUNNER_TEMP}/install-etc" \
+            bash packaging/install.sh .
+  distro:
+    name: Distribution smoke tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include:
+          - image: debian:12
+          - image: kalilinux/kali-rolling
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify supported Python in target image
+        run: docker run --rm -v "${{ github.workspace }}:/src:ro" -w /src ${{ matrix.image }} bash -lc 'python3 --version && python3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"'

@@ -1,0 +1,24 @@
+title: Password Hash File Read
+id: 4aea2cff-0fee-5363-902b-388e71229dc0
+status: experimental
+description: Reading /etc/shadow exposes password hashes for offline cracking.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+    - cat /etc/shadow
+    - less /etc/shadow
+    - head /etc/shadow
+    - cp /etc/shadow
+    - tail /etc/shadow
+  condition: selection
+falsepositives:
+- System administration
+level: high
+tags:
+- attack.credential_access
+- attack.t1003

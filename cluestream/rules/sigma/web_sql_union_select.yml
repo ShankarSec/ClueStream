@@ -1,0 +1,18 @@
+title: SQL UNION SELECT In Request
+id: ec1ecb74-78e3-5db2-bf9d-6a6afef38804
+status: experimental
+description: UNION SELECT inside a URL is a standard SQL injection technique for reading other tables.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: webserver
+detection:
+  selection:
+    request|re: (?i)union(?:\s|\+|%20|/\*[^*]{0,40}\*/){1,6}(?:all(?:\s|\+|%20)+)?select
+  condition: selection
+falsepositives:
+- Scanners
+level: high
+tags:
+- attack.initial_access
+- attack.t1190

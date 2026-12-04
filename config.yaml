@@ -1,0 +1,92 @@
+# CLUESTREAM configuration. Every key is optional; omitted keys use the defaults shown.
+# Override any value from the CLI:  cluestream analyze logs/ --set detection.ssh_bruteforce.threshold=3
+
+# Year assumed for classic syslog lines ("Nov  4 10:00:00") that carry none.
+# "auto" infers it from the file's modification time and handles Dec -> Jan rollover.
+default_year: auto
+
+# Lines longer than this (characters) are truncated BEFORE any regex runs (ReDoS guard).
+max_line_length: 8192
+
+# Memory guard: at most this many events are analysed per run (each costs ~2 KB of RAM, measured). Input beyond the
+# limit is skipped and reported in the ingestion details - split very large logs instead of raising this blindly.
+max_events: 1000000
+
+# Compressed inputs (.gz/.zip) that expand beyond this many MB are rejected (decompression-bomb guard).
+max_decompressed_mb: 256
+
+# Phase 2 — event spooling and resource budgets.
+# mode: never = current fully in-memory pipeline; auto = spill to disk above the
+# threshold; always = spool every event. Spool files are private (0700/0600), live in
+# the system temp dir (NOT under reports/), and are deleted after every job outcome.
+processing:
+  mode: auto
+  spill_threshold_events: 200000   # must be >= 1; auto mode spills above this many events
+  batch_size: 5000                 # commit/fetch batch; must be >= 1
+  max_spool_mb: 0                  # 0 = unlimited spool disk usage
+  spool_dir: ""                    # "" = private system temp dir; otherwise an absolute directory
+  max_decompressed_total_mb: 0     # 0 = no run-level byte limit (the 256 MB per-file limit still applies)
+  max_runtime_seconds: 0           # 0 = no wall-clock limit; POSIX main thread only
+  max_memory_mb: 0                 # 0 = no address-space limit; POSIX only
+
+# Optional report redaction. When true, credential-like values in raw evidence
+# strings are masked before reports are written. CLI shortcut: --redact.
+report:
+  redact_sensitive: false
+
+detection:
+  window_minutes: 10            # default sliding window for burst detectors
+  ssh_bruteforce:       {threshold: 4}            # failed auths from one IP
+  failure_then_success: {threshold: 3}            # failures before a success from the same IP
+  multi_account:        {threshold: 3}            # distinct usernames tried by one IP
+  kerberoasting:        {threshold: 3}
+  asrep_roasting:       {repeat_threshold: 3, window_minutes: 10}
+  web_recon:            {threshold: 10}           # requests from one IP (window = window_minutes // 2)
+  http_bruteforce:      {threshold: 10}           # 401/403 responses or login-page POSTs from one IP
+  port_scan:            {threshold: 10, window_minutes: 2}   # distinct destination ports
+  dns_tunneling:        {threshold: 8,  window_minutes: 1}
+  cloud_bruteforce:     {threshold: 4}
+  vpn_bruteforce:       {threshold: 5}
+  # Multi-stage chain: alerts spanning more than this many minutes are not
+  # joined into one ATTACK_CHAIN (same window as incident correlation).
+  attack_chain:         {window_minutes: 60}
+
+# Phase 4B — evidence-aware investigation enrichment (opt-in).
+# legacy: original deduplication and output structure (default, byte-compatible).
+# enhanced: enables additive evidence-identity fields; new merge behaviour is added in 4B4.
+investigation:
+  mode: legacy                 # legacy | enhanced
+  include_enrichments: false   # additive identity fields, enhanced mode only
+  max_identity_index_entries: 10000   # in-memory LRU entries (1..1000000)
+  max_identity_spool_mb: 256          # 0 = unlimited SQLite identity disk usage
+  max_identity_rows: 1000000          # maximum SQLite identity rows
+  identity_batch_size: 5000           # batched SQLite commits
+  debug_identity_lifecycle: false     # bounded test/debug-only root lifecycle log; never enable in production
+
+# Alert deduplication: same-type/same-entity alerts within this many minutes are
+# merged into one parent alert (anchor-based cluster, boundary inclusive).
+dedup:
+  window_minutes: 5
+
+# Correlation: alerts more than this many minutes apart are not merged into one
+# incident even when they share an entity. Alerts without a usable timestamp are
+# still entity-correlated (they cannot be time-bounded).
+correlation:
+  window_minutes: 60
+
+# Sigma rules (a documented subset of the Sigma spec - see cluestream/rules/sigma/README.md).
+sigma:
+  enabled: true
+  include_bundled: true         # the rules shipped in cluestream/rules/sigma/
+  rules: []                     # extra rule files or directories, e.g. ["~/sigma-rules/windows"]
+  max_evidence: 25              # matched events kept as evidence per alert
+
+# Allowlists (known scanners, service accounts, internal ranges). Suppressed alerts are listed in the report, never silent.
+# CRITICAL alerts are not suppressed unless allow_critical is true.
+suppression:
+  source_ips: []                # IPs or CIDR ranges, e.g. ["10.20.0.0/16", "192.0.2.50"]
+  usernames: []                 # case-insensitive, e.g. ["svc_backup"]
+  hostnames: []
+  alert_types: []               # drop an alert type everywhere (use sparingly)
+  rules: []                     # [{alert_type: PORT_SCAN, source_ips: ["198.51.100.7"], reason: "authorised scan"}]
+  allow_critical: false

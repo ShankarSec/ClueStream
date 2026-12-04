@@ -1,0 +1,163 @@
+{"eventVersion":"1.08","eventTime":"2026-11-30T04:34:11Z","eventName":"ConsoleLogin","eventSource":"signin.amazonaws.com","Id":4625,"EventID":4625,"Computer":"dc01","userIdentity":{"userName":"svc_backup"},"sourceIPAddress":"45.155.205.77","responseElements":{"ConsoleLogin":"Failure"},"awsRegion":"us-east-1"}
+2026-11-30 04:34:11 EventID=1 Computer=dc01 Image=C:\Windows\System32\cmd.exe CommandLine=cmd.exe /c whoami ParentImage=C:\Windows\explorer.exe User=root LogonId=0x3e7
+2026-11-30 04:34:11 EventID=4104 Computer=web-prod-01 ScriptBlockText=powershell.exe -EncodedCommand JABzAD0AMQ== Path=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe User=jdoe
+2026-11-30 04:34:11 EventID=4625 Computer=web-prod-01 TargetUserName=root IpAddress=45.155.205.77 FailureReason=%%2313 Status=0xc000006d SubStatus=0xc0000064
+2026-11-30 04:34:11 EventID=1000 Computer=web-prod-01 Source=Application Error Message=Application crash in app.exe User=root
+2026-11-30 04:34:11 EventID=7045 Computer=web-prod-01 ServiceName=UpdateSvc ServiceFileName=C:\Windows\Temp\svc.exe ServiceType=own process User=SYSTEM
+Nov 30 04:34:11 macbook-jdoe sshd[8919]: Failed password for svc_backup from 185.234.218.44 port 22 ssh2
+Nov 30 04:34:11 fw-edge systemd[1]: Started Session 8 of user svc_backup.
+Nov 30 04:34:11 dc01 sshd[7164]: Accepted publickey for bob from 185.234.218.44 port 54412 ssh2: RSA SHA256:678c1edd153b6e1f158296ee606ec793
+Nov 30 04:34:11 dc01 kernel: [61512.602676] eth0: link up, 1000 Mb/s, full duplex
+type=USER_LOGIN msg=audit(1796013251.123:11): pid=1435 uid=0 auid=1000 ses=1 msg='op=login acct="bob" exe="/usr/sbin/sshd" hostname=macbook-jdoe addr=203.0.113.66 terminal=ssh res=success'
+2026-11-30 04:34:11 fw-edge kernel[0]: (Sandbox) deny(1) file-write-create /Users/alice/Library/LaunchAgents/evil.plist
+Nov 30 04:34:11 macbook-jdoe loginwindow[665]: User bob logged in
+Nov 30 04:34:11 web-prod-01 su[6330]: pam_unix(su:session): session opened for user root by admin(uid=1000)
+<34>1 2026-11-30T04:34:11Z fw-edge sshd 1274 ID47 [exampleSDID@32473 iut="3"] Failed password for invalid user admin from 185.234.218.44 port 22 ssh2
+Nov 30 04:34:11 fw-edge sudo: admin : TTY=pts/0 ; PWD=/home/admin ; USER=root ; COMMAND=/usr/bin/id
+<165>1 2026-11-30T04:34:11Z fw-edge evntslog 4902 ID47 [exampleSDID@32473 iut="3" eventSource="Application" eventID="1011"] An application event log entry
+203.0.113.66 - svc_backup [30/Nov/2026:04:34:11 +0000] "GET /api/v1/users HTTP/1.1" 200 1234 "-" "Mozilla/5.0 (X11; Linux x86_64)"
+[Mon Nov 30 04:34:11.000000 2026] [client 198.51.100.23:54321] File does not exist: /var/www/html/favicon.ico
+185.234.218.44 - - [30/Nov/2026:04:34:11 +0000] "POST /login HTTP/1.1" 401 123 "-" "curl/8.5.0"
+2026/11/30 [error] 3089#0: *1 open() "/etc/nginx/html/missing" failed (2: No such file or directory), client: 45.155.205.77, server: _, request: "GET /missing HTTP/1.1", host: dc01
+2026-11-30 04:34:11 W3SVC1 203.0.113.66 GET /index.html - 80 admin 10.20.30.40 Mozilla/5.0 200 0 0 123
+2026-11-30 04:34:11 EventID=500 Computer=dc01 Source=IIS-W3SVC Message=ASP.NET error on /default.aspx User=alice
+185.234.218.44 - - [30/Nov/2026:04:34:11 +0000] "GET /manager/html HTTP/1.1" 403 2056 "-" "Mozilla/5.0 (Tomcat)"
+2026-11-30 04:34:11 org.apache.catalina.core.StandardContext listenerStart SEVERE: Error configuring application listener of class com.example.Listener user=svc_backup
+Nov 30 04:34:11 web-prod-01 sshd[5965]: Failed password for admin from 185.234.218.44 port 22 ssh2
+Nov 30 04:34:11 fw-edge sshd[6311]: Invalid user alice from 45.155.205.77 port 41234
+Nov 30 04:34:11 web-prod-01 radiusd[1017]: Login OK: [admin] (from client nas01 port 0 cli 91.240.118.172)
+Nov 30 04:34:11 srv-app-03 slapd[8956]: conn=1001 op=1 BIND dn="uid=bob,ou=People,dc=example,dc=com" method=128
+2026-11-30 04:34:11 EventID=4768 Computer=fw-edge TargetUserName=alice IpAddress=185.234.218.44 ServiceName=krbtgt/DOMAIN
+2026-11-30 04:34:11 EventID=4769 Computer=macbook-jdoe TargetUserName=admin ServiceName=krbtgt/DOMAIN.EXAMPLE IpAddress=198.51.100.23
+{"timestamp":"2026-11-30T04:34:11Z","service":"saml","event":"AssertionRejected","user":"alice","ip":"91.240.118.172","idp":"https://idp.example.com/saml","reason":"expired"}
+{"timestamp":"2026-11-30T04:34:11Z","service":"oauth","event":"token_issued","user":"jdoe","client_id":"client-33","ip":"198.51.100.23","scope":"read write"}
+2026-11-30 04:34:11 EventID=1202 Computer=fw-edge Source=ADFS Audit Message=ADFS authentication failed for jdoe IpAddress=203.0.113.66
+Nov 30 04:34:11 macbook-jdoe : %ASA-4-106023: Deny tcp src outside:91.240.118.172/12345 dst inside:10.0.0.50/443 by access-group "OUTSIDE_IN"
+{"timestamp":"2026-11-30T04:34:11Z","vendor":"cisco","product":"firepower","event":"connection","src_ip":"45.155.205.77","dest_ip":"10.0.0.50","action":"block"}
+1,2026/11/30 04:34:11,end,TRAFFIC,1,0,1796013251,91.240.118.172,10.20.30.40,91.240.118.172,10.20.30.40,rule-allow-web,jdoe,vsys1,web-browsing,trust,untrust,Internet,1,trust,untrust,no,2026-11-30T04:34:11Z,6,12345,443,12345,443,0,tcp,allow,rule-allow-web
+1,2026/11/30 04:34:11,end,THREAT,1,0,1796013251,91.240.118.172,192.168.1.25,91.240.118.172,192.168.1.25,rule-block-threat,root,vsys1,web-browsing,trust,untrust,Internet,1,trust,untrust,no,2026-11-30T04:34:11Z,6,12345,443,12345,443,0,tcp,deny,suspicious-command,high,spyware,critical
+Nov 30 04:34:11 srv-app-03 devname=srv-app-03 logid=0000000013 type=traffic subtype=allowed srcip=185.234.218.44 dstip=10.0.0.50 srcport=12345 dstport=443 action=pass service=HTTPS
+{"timestamp":"2026-11-30T04:34:11Z","vendor":"sophos","event":"firewall","src_ip":"198.51.100.23","dest_ip":"192.168.1.25","action":"deny","rule":"Block inbound"}
+2026-11-30 04:34:11 action=Drop src=203.0.113.66 dst=192.168.1.25 rule=Rule_1 interface=eth0 service=http
+2026-11-30 04:34:11 id=1234 action=deny src=203.0.113.66 dst=172.16.5.88 msg="Firewall rule matched" interface=wan
+Nov 30 04:34:11 web-prod-01 filterlog[5699]: SRC=45.155.205.77 DST=10.20.30.40 PROTO=TCP SPORT=12345 DPT=443 ACTION=block
+Nov 30 04:34:11 dc01 RT_FLOW: RT_FLOW_SESSION_DENY: session denied tcp 198.51.100.23/1234->192.168.1.25/443 6(0) trust untrust policy1 vsys1
+11/30/2026-04:34:11.123456 [**] [1:2019401:3] ET POLICY curl User-Agent Outbound [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 198.51.100.23:54321 -> 10.20.30.40:80
+11/30/2026-04:34:12.123456 [**] [1:2101201:5] GPL ATTACK_RESPONSE id check returned root [**] [Classification: Potentially Bad Traffic] [Priority: 2] {TCP} 198.51.100.23:4444 -> 10.20.30.40:80
+{"timestamp":"2026-11-30T04:34:12Z","event_type":"alert","src_ip":"198.51.100.23","dest_ip":"192.168.1.25","dest_port":443,"proto":"TCP","alert":{"signature":"ET MALWARE Suspicious Outbound Traffic","category":"Malware","severity":1}}
+11/30/2026-04:34:12.123456 [**] [1:2020001:1] SURICATA HTTP suspicious user-agent [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 45.155.205.77:1234 -> 10.20.30.40:80
+#path	conn.log
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	service	conn_state
+1796013252.123456	CHhAvVGS1DHFjwGM9	203.0.113.66	54321	10.20.30.40	443	tcp	https	S1
+#path	dns.log
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	proto	trans_id	query	qclass	qclass_name	qtype	qtype_name	rcode	rcode_name
+1796013252.123456	CbrXSs3nBl8WJx9uL	45.155.205.77	53124	10.20.30.40	53	udp	1234	download.bad-domain.ru	1	C_INTERNET	1	A	0	NOERROR
+#path	http.log
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	method	host	uri	status_code	user_agent
+1796013252.123456	CyNDc33sdu7O7eUSO	198.51.100.23	54321	10.0.0.50	80	GET	dc01	/admin/config	403	Mozilla/5.0
+#path	ssl.log
+#fields	ts	uid	id.orig_h	id.orig_p	id.resp_h	id.resp_p	version	cipher	server_name	certificate_chain_fuids
+1796013252.123456	CVxKQj1Gls9Xy2Qh1	185.234.218.44	54444	10.0.0.50	443	TLSv1.3	TLS_AES_256_GCM_SHA384	mail.example.org	Fabc123
+{"timestamp":"2026-11-30T04:34:12Z","event_type":"flow","src_ip":"203.0.113.66","dest_ip":"10.20.30.40","dest_port":443,"proto":"TCP","flow":{"bytes_in":1234,"bytes_out":5678}}
+Nov 30 04:34:12 dc01 named[4262]: client 203.0.113.66#12345: query: cdn.example.com IN A + (203.0.113.66)
+2026-11-30 04:34:12 EventID=7071 Computer=macbook-jdoe Source=Microsoft-Windows-DNS-Server Message=DNS query logged from 198.51.100.23 for cdn.example.com User=alice
+2026-11-30 04:34:12 query[INFO] cdn.example.com AAAA 185.234.218.44
+SRC=203.0.113.66 QUERY=download.bad-domain.ru TYPE=A
+2026-11-30 04:34:12 DNS response qname=cdn.example.com rcode=NOERROR answer=172.16.5.88 client=91.240.118.172
+2026-11-30 04:34:12 29 Nov 26 23:00:00.123 PACKET  0000000000A1B2C3 UDP Rcv 198.51.100.23 Q download.bad-domain.ru A
+Nov 30 04:34:12 web-prod-01 postfix/smtpd[3291]: connect from mail.example.com[203.0.113.66]
+2026-11-30 04:34:12 1abcXYZ-000123-AA <= bob@example.com H=mail.example.com [91.240.118.172]
+2026-11-30 04:34:12 web-prod-01 sendmail[7831]: q1NNAbc12345: from=svc_backup@example.com, size=1234, class=0, nrcpts=1
+2026-11-30 04:34:12,macbook-jdoe,RECEIVE,198.51.100.23,10.0.0.50,alice@example.com,msg-63,Message delivered
+2026-11-30 04:34:12 web-prod-01 TransportAgent[7038]: Message dropped: sender=root@example.com recipient=admin@example.com
+{"timestamp":"2026-11-30T04:34:12Z","vendor":"proofpoint","event":"mail_blocked","sender":"svc_backup@example.com","ip":"45.155.205.77","verdict":"reject"}
+{"timestamp":"2026-11-30T04:34:12Z","service":"mimecast","event":"blocked","user":"bob","ip":"198.51.100.23","reason":"malware"}
+{"timestamp":"2026-11-30T04:34:12Z","event":"email_gateway","src_ip":"185.234.218.44","recipient":"svc_backup@example.com","verdict":"quarantine","subject":"Invoice"}
+1796013252.123 1234 198.51.100.23 TCP_MISS/200 567 GET http://evil-c2.example.net/path - DIRECT/10.20.30.40 text/html
+2026-11-30 04:34:12 45.155.205.77 1 "GET http://evil-c2.example.net/ HTTP/1.1" 200 0 "Mozilla/5.0" "allowed"
+{"timestamp":"2026-11-30T04:34:12Z","vendor":"zscaler","src_ip":"185.234.218.44","url":"https://cdn.example.com/download.exe","action":"block","category":"malware"}
+{"timestamp":"2026-11-30T04:34:12Z","event":"proxy_access","src_ip":"185.234.218.44","url":"http://evil-c2.example.net/","category":"malware","action":"deny"}
+Nov 30 04:34:12 srv-app-03 haproxy[3460]: 185.234.218.44:12345 [29/Nov/2026:23:00:00.123] fe_api be_api 0/0/1 200 1234 - - ---- "GET /api/v1/users HTTP/1.1"
+Nov 30 04:34:12 fw-edge openvpn[8376]: 45.155.205.77:1194 peer connection established for bob
+Nov 30 04:34:12 macbook-jdoe kernel: wireguard: wg0: Receiving handshake from 185.234.218.44:51820
+Nov 30 04:34:12 srv-app-03 AnyConnect[1286]: User admin connected from 45.155.205.77
+1,2026/11/30 04:34:12,end,GLOBALPROTECT,1,0,1796013252,203.0.113.66,10.0.0.50,203.0.113.66,10.0.0.50,rule-gp,alice,vsys1,globalprotect,trust,untrust,Internet,1,trust,untrust,no,2026-11-30T04:34:12Z,6,12345,443,12345,443,0,tcp,allow,portal,tunnel,10.0.0.5,tcp,portal
+Nov 30 04:34:12 fw-edge pluto[3365]: "tunnel" #1: STATE_QUICK_I2: sent QI2, IPsec SA established from 45.155.205.77
+Nov 30 04:34:12 dc01 sslvpn[3557]: SSL handshake from 91.240.118.172 completed for jdoe
+{"eventVersion":"1.08","eventTime":"2026-11-30T04:34:12Z","eventName":"ConsoleLogin","eventSource":"signin.amazonaws.com","sourceIPAddress":"91.240.118.172","userIdentity":{"userName":"bob"},"responseElements":{"ConsoleLogin":"Failure"},"awsRegion":"us-east-1"}
+version account-id interface-id srcaddr dstaddr srcport dstport protocol packets bytes start end log-status action
+2 123456789012 eni-0abc1234 198.51.100.23 10.0.0.50 12345 443 6 10 2000 1796013252 1796013253 OK REJECT
+{"accountId":"123456789012","arn":"arn:aws:guardduty:us-east-1:123456789012:detector/abc/finding/def","severity":7.5,"type":"UnauthorizedAccess:IAMUser/ConsoleLogin","service":{"action":{"actionType":"ConsoleLogin"}},"eventTime":"2026-11-30T04:34:12Z","source_ip":"185.234.218.44"}
+{"timestamp":"2026-11-30T04:34:12Z","logGroup":"/aws/lambda/api","logStream":"2026/11/29/[$LATEST]abc123","message":"Function invoked by admin from 45.155.205.77"}
+{"operationName":"Create Virtual Machine","caller":"alice@example.com","eventTimestamp":"2026-11-30T04:34:12Z","ipAddress":"91.240.118.172","resourceGroupName":"rg-lab","status":"Succeeded"}
+{"userPrincipalName":"root@example.com","ipAddress":"45.155.205.77","createdDateTime":"2026-11-30T04:34:12Z","status":{"errorCode":40016},"appDisplayName":"Azure Portal"}
+{"AlertId":"alert-85","ActionType":"Alert","DeviceName":"web-prod-01","Severity":"High","Timestamp":"2026-11-30T04:34:12Z","RemoteIP":"45.155.205.77","Title":"Malware detected"}
+{"userPrincipalName":"jdoe@example.com","ipAddress":"45.155.205.77","createdDateTime":"2026-11-30T04:34:12Z","eventType":"SignIn","result":"failure","appDisplayName":"Microsoft Portal"}
+{"protoPayload":{"authenticationInfo":{"principalEmail":"root@example.com"},"methodName":"google.cloud.compute.v1.Instances.insert","requestMetadata":{"callerIp":"203.0.113.66"}},"timestamp":"2026-11-30T04:34:12Z","resourceName":"projects/lab/zones/us-east1-b"}
+{"timestamp":"2026-11-30T04:34:12Z","logName":"projects/lab/logs/cloudaudit.googleapis.com%2Factivity","severity":"ERROR","textPayload":"Permission denied for root from 45.155.205.77"}
+{"log":"2026-11-30 04:34:12 request failed for bob\n","stream":"stdout","time":"2026-11-30T04:34:12Z"}
+Nov 30 04:34:12 fw-edge dockerd[7072]: Container web-90 started by bob
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","auditID":"8afbe97a-4270-4c8c-acec-243927a8d2df","stage":"ResponseComplete","verb":"create","user":{"username":"alice"},"sourceIPs":["185.234.218.44"],"objectRef":{"resource":"pods","namespace":"default"},"responseStatus":{"code":201},"requestReceivedTimestamp":"2026-11-30T04:34:12Z"}
+{"kind":"Event","apiVersion":"v1","metadata":{"name":"pod.abc123"},"involvedObject":{"kind":"Pod","name":"web-pod"},"reason":"BackOff","message":"Failed to pull image","lastTimestamp":"2026-11-30T04:34:12Z","count":3}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","auditID":"5ad9fb9d-35c8-48b7-a725-7fad85692a4b","stage":"ResponseComplete","verb":"delete","user":{"username":"alice"},"sourceIPs":["185.234.218.44"],"objectRef":{"resource":"secrets","namespace":"prod"},"responseStatus":{"code":200},"requestReceivedTimestamp":"2026-11-30T04:34:12Z"}
+{"timestamp":"2026-11-30T04:34:12Z","auditID":"48bb6a58-e0e4-4ca3-af53-4ce213dec3d2","user":"root","src_ip":"185.234.218.44","verb":"delete","object":"projects/demo","responseStatus":{"code":200}}
+{"AlertId":"def-95","DeviceName":"macbook-jdoe","Severity":"High","Timestamp":"2026-11-30T04:34:12Z","RemoteIP":"91.240.118.172","Title":"Suspicious process"}
+{"event_simpleName":"ProcessRollup2","timestamp":"1796013252","ComputerName":"fw-edge","UserName":"jdoe","CommandLine":"powershell.exe -enc JABzAD0AMQ==","SHA256FileData":"5fb61815ff03300c16c40b54cd9fbe2bc60fd71ee2e28bc5f66864e60c186ef1"}
+{"threatInfo":{"threatName":"Trojan.Generic","confidence":"malicious","severity":"high","analysisResult":"Malicious"},"agent":{"computerName":"web-prod-01"},"srcIp":"185.234.218.44","timestamp":"2026-11-30T04:34:12Z"}
+{"type":"watchlist.hit.process","timestamp":"2026-11-30T04:34:12Z","device_name":"fw-edge","process_name":"cmd.exe","src_ip":"45.155.205.77","user":"alice"}
+2026-11-30 04:34:12 CEF:0|Trellix|ePO|5.0|107|Malware Detected|8|src=203.0.113.66 dst=10.20.30.40 suser=svc_backup msg=Suspicious file detected
+2026-11-30 04:34:12 CEF:0|Sophos|InterceptX|3.0|Malware|Trojan detected|9|src=185.234.218.44 suser=admin msg=Blocked by on-access scan
+2026-11-30 04:34:12 CEF:0|ArcSight|Logger|7.0|auth-fail|Authentication Failure|5|src=91.240.118.172 suser=alice outcome=failure
+2026-11-30 04:34:12 LEEF:1.0|QRadar|IAM|1.0|AuthFail	sev=5	src=203.0.113.66	usrName=alice	outcome=failure
+2026-11-30 04:34:12 CEF:0|ArcSight|Connector|7.0|2001|Trojan Detected|9|src=45.155.205.77 dst=10.0.0.50 dpt=443 suser=svc_backup cat=malware
+2026-11-30 04:34:12 LEEF:1.0|QRadar|Offenses|1.0|Firewall Block	sev=7	src=198.51.100.23	dst=192.168.1.25	dstport=443	action=deny
+2026-11-30 04:34:12 sourcetype=access_combined host=srv-app-03 src=198.51.100.23 status=403 uri=/admin user=svc_backup
+{"@timestamp":"2026-11-30T04:34:12Z","event":{"dataset":"nginx.access","action":"http_request","outcome":"failure"},"source":{"ip":"45.155.205.77","port":54321},"destination":{"ip":"10.20.30.40","port":443},"url":{"path":"/admin"},"process":{"name":"nginx"}}
+This is a plain text log line from srv-app-03 for user admin at 2026-11-30 04:34:12
+{"timestamp":"2026-11-30T04:34:12Z","level":"INFO","message":"service started","service":"api","host":"srv-app-03","user":"root","ip":"198.51.100.23"}
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing"/><EventID>4625</EventID><TimeCreated SystemTime="2026-11-30T04:34:12Z"/><Computer>macbook-jdoe</Computer></System><EventData><Data Name="TargetUserName">bob</Data><Data Name="IpAddress">203.0.113.66</Data></EventData></Event>
+2026-11-30 04:34:12,INFO,srv-app-03,root,45.155.205.77,service started
+[session] user=jdoe source=45.155.205.77 time=2026-11-30 04:34:12 action=login
+level=ERROR service=api user=svc_backup src=185.234.218.44 msg="request failed" status=500
+2026-11-30 04:34:12 ERROR macbook-jdoe com.example.Service - Failed request user=jdoe src=45.155.205.77
+2026-11-30 04:34:12 WARN 1 --- [nio-8080-exec-1] c.e.Controller : Invalid token for svc_backup from 203.0.113.66
+2026-11-30 04:34:12 [INFO] Request failed user=admin src=91.240.118.172 traceId=2f9bd4c1fd9f0abf5a594b523317c3b9
+2026-11-30 04:34:12.123 WARNING root Failed login for alice from 185.234.218.44
+{"level":"error","message":"auth failed","timestamp":"2026-11-30T04:34:12Z","user":"root","ip":"203.0.113.66"}
+2026-11-30 04:34:12 0 [ERROR] Access denied for user 'root'@'198.51.100.23' (using password: YES)
+2026-11-30 04:34:12.100  Connect   jdoe@localhost on  
+2026-11-30 04:34:12.200  Query     SELECT * FROM users WHERE name = 'jdoe'
+# Time: 2026-11-30 04:34:12
+# User@Host: root[root] @ localhost [203.0.113.66]
+# Query_time: 2.345678  Lock_time: 0.000123  Rows_sent: 1  Rows_examined: 100000
+SELECT * FROM users WHERE email='root@example.com';
+2026-11-30 04:34:12 UTC [8413]: bob@db ERROR:  relation "users" does not exist at character 15 client=203.0.113.66
+2026-11-30 04:34:12 EventID=4688 Computer=srv-app-03 Source=MSSQL Audit NewLogon User=jdoe IpAddress=91.240.118.172
+2026-11-30 04:34:12 LENGTH: 123 ACTION : SELECT USER : admin TERMINAL : pts/0 CLIENT : 185.234.218.44
+{"t":{"$date":"2026-11-30T04:34:12Z"},"level":"WARN","component":"ACCESS","msg":"Authentication failed","user":"bob","remote":"185.234.218.44"}
+2026-11-30 04:34:12 # Warning: Could not create server TCP listening socket 45.155.205.77:6379: bind: Address already in use
+Nov 30 04:34:12 web-prod-01: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down
+Nov 30 04:34:12 srv-app-03 %ETHPORT-5-IF_DOWN: interface Ethernet1/1 is down
+Nov 30 04:34:12 srv-app-03 authmgr[4430]: User root authentication failed src=91.240.118.172
+Nov 30 04:34:12 srv-app-03 ports: security violation detected on port 5 src=198.51.100.23
+Nov 30 04:34:12 fw-edge RT_FLOW: RT_FLOW_SESSION_CREATE: session created tcp 45.155.205.77/1111->192.168.1.25/80 6(0) trust untrust policy2 vsys1
+Nov 30 04:34:12 srv-app-03 system,info,account: user svc_backup logged in from 203.0.113.66 via ssh
+Nov 30 04:34:12 macbook-jdoe dhcpd[2483]: DHCPACK on 10.0.0.50 to 54:90:15:3e:9f:99 via eth0 client=jdoe
+2026-11-30 04:34:12 NetFlow v9 export from 185.234.218.44:2055 records=1234 exporter=fw-edge
+2026-11-30 04:34:12 IPFIX DataRecord sourceId=1 templateId=256 exporter=45.155.205.77 bytes=1024
+2026-11-30 04:34:12 sFlow datagram agent=45.155.205.77 subAgentId=1 samples=5 collector=dc01
+2026-11-30 04:34:12 pcap metadata file=capture-136.pcap packets=1234 bytes=567890 src=185.234.218.44
+{"timestamp":"2026-11-30T04:34:12Z","honeypot":"cowrie","event":"login_failed","src_ip":"198.51.100.23","username":"alice","password":"admin123"}
+{"timestamp":"2026-11-30T04:34:12Z","webaclId":"acl-138","action":"BLOCK","src_ip":"45.155.205.77","request":"GET /?id=1%27%20OR%201=1","ruleId":"942100"}
+{"event_simpleName":"NetworkConnectionIP4","timestamp":"1796013252","ComputerName":"macbook-jdoe","UserName":"bob","RemoteAddress":"91.240.118.172","RemotePort":4444}
+{"timestamp":"2026-11-30T04:34:12Z","vendor":"xdr","event":"threat_detected","src_ip":"185.234.218.44","device":"dc01","user":"root"}
+{"timestamp":"2026-11-30T04:34:12Z","event":"dlp_violation","user":"jdoe","src_ip":"198.51.100.23","data":"confidential","channel":"email"}
+{"timestamp":"2026-11-30T04:34:12Z","vendor":"casb","event":"policy_violation","user":"svc_backup","app":"dropbox","ip":"91.240.118.172"}
+{"timestamp":"2026-11-30T04:34:12Z","event":"anomaly","user":"bob","risk_score":87,"src_ip":"185.234.218.44","baseline":"impossible_travel"}
+══════════════════════════════════════════════════════════════════════
+[2026-11-30 04:34:12.123456] EVENT #144
+Sensor: IPS-PERIMETER-02 | Interface: eth0 | Action: Reset
+Source: 198.51.100.23:54321 (external) [US] | Destination: 10.0.0.50:443 (internal)
+Alert: ET SCAN Suspicious inbound request | Rule sid: 2019401 | Rev: 3 | Gid: 1
+Classification: Attempted Information Leak | Category: Scanner | Severity: High
+══════════════════════════════════════════════════════════════════════

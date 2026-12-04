@@ -1,0 +1,2425 @@
+{
+  "schema_version": "1.0.0",
+  "generated": "2026-11-23",
+  "product": "CLUESTREAM 5.3.0",
+  "description": "Honest per-format support registry. Distinguishes native parsing (parsers in cluestream/), content-sniffed heuristic support, and support that requires external conversion. Support levels are evidence-based; this registry does NOT claim 143/143 formats are fully supported.",
+  "support_levels": [
+    {
+      "level": 0,
+      "label": "Not implemented"
+    },
+    {
+      "level": 1,
+      "label": "Recognized (format detected/sniffed but no dedicated field extraction)"
+    },
+    {
+      "level": 2,
+      "label": "Parsed (dedicated parsing to generic fields exists)"
+    },
+    {
+      "level": 3,
+      "label": "Normalized (maps to the canonical event model fields)"
+    },
+    {
+      "level": 4,
+      "label": "Investigation-ready (feeds detections/correlation meaningfully)"
+    },
+    {
+      "level": 5,
+      "label": "Fully tested and documented (has tests + real fixture evidence)"
+    }
+  ],
+  "evidence_policy": {
+    "level_5": "dedicated parser + named format-specific test in tests/test_formats.py or tests/test_v23_formats.py + real fixture under samples/test_logs/",
+    "level_4": "dedicated parser mapping to canonical fields + real fixture with corpus regression test, but no format-specific named unit test; or named test with direct detection relevance but no dedicated fixture",
+    "level_3": "dedicated parsing maps into the canonical norm block via finalize_norm, but no concrete per-format test/fixture combination or only indirect downstream usage",
+    "level_2": "generic JSON/CSV/KV/text fallback or partial parsing to generic fields; no dedicated canonical field mapping evidence",
+    "level_1": "format sniffed or handled incidentally by a generic path, but no dedicated field extraction",
+    "level_0": "no implementation; requires external conversion or entirely unsupported"
+  },
+  "summary_counts": {
+    "0": 7,
+    "1": 62,
+    "2": 24,
+    "3": 2,
+    "4": 26,
+    "5": 23
+  },
+  "total_formats": 144,
+  "formats": [
+    {
+      "id": 1,
+      "name": "Windows Event Log (EVTX)",
+      "category": "Windows",
+      "extensions": [
+        ".evtx",
+        ".xml",
+        ".json"
+      ],
+      "detection_method": "extension .evtx; content sniff of exported Windows Event XML/JSON after conversion",
+      "parser_module": "external conversion required",
+      "support_level": 1,
+      "dependencies": [
+        "external converter (evtx_dump / python-evtx) required"
+      ],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/evtx/benign/windows_normal_logons.xml",
+      "test_status": "fixture available",
+      "limitations": "Native binary EVTX parsing is ABSENT. The .evtx binary container is not read by LogParser and is not in SUPPORTED_EXT; external conversion (e.g. evtx_dump to JSON/XML) is required. The only fixture is a Windows Event XML export, not a real binary EVTX."
+    },
+    {
+      "id": 2,
+      "name": "Windows Sysmon Log",
+      "category": "Windows",
+      "extensions": [
+        ".xml",
+        ".json",
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "sysmon text EventID=/Image=/CommandLine=; JSON 'EventID'+'Image'; XML provider Microsoft-Windows-Sysmon",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/sysmon/benign/sysmon_normal.xml",
+      "test_status": "tested",
+      "limitations": "Text/JSON/XML exports only; native Sysmon EVTX requires the EVTX conversion path. Dedicated tests: sysmon_text, sysmon_json, test_sysmon_xml_process_creation."
+    },
+    {
+      "id": 3,
+      "name": "Windows PowerShell Log",
+      "category": "Windows",
+      "extensions": [
+        ".evtx",
+        ".txt",
+        ".log"
+      ],
+      "detection_method": "generic EventID= / Windows Event XML heuristic only",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [
+        "external converter for EVTX if binary"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated PowerShell Operational/Script-Block (4104) field extraction. Encoded-PowerShell Sigma/detection patterns exist but there is no PowerShell-log-specific parser and no fixture; only generic EventID/XML fallback."
+    },
+    {
+      "id": 4,
+      "name": "Windows Security Log",
+      "category": "Windows",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".xml",
+        ".json"
+      ],
+      "detection_method": "EventID=/EventCode=/'Security ID:' text heuristic; Windows Event XML via xmlevents",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/evtx/benign/windows_normal_logons.xml",
+      "test_status": "tested",
+      "limitations": "Text/XML/JSON exports only; native binary EVTX unsupported (external conversion required). Dedicated tests: windows_4625_standard_fields, windows_4768_sample_style, test_windows_xml_failed_logon."
+    },
+    {
+      "id": 5,
+      "name": "Windows Application Log",
+      "category": "Windows",
+      "extensions": [
+        ".evtx",
+        ".log",
+        ".xml"
+      ],
+      "detection_method": "generic EventID= / Windows Event XML heuristic",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [
+        "external converter for EVTX if binary"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Application-channel-specific parser, tests or fixture. Lines with EventID= are incidentally handled by the Windows Security text heuristic; native EVTX requires conversion."
+    },
+    {
+      "id": 6,
+      "name": "Windows System Log",
+      "category": "Windows",
+      "extensions": [
+        ".evtx",
+        ".log",
+        ".xml"
+      ],
+      "detection_method": "generic EventID= / Windows Event XML heuristic",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [
+        "external converter for EVTX if binary"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No System-channel-specific parser, tests or fixture. Incidentally handled by the generic Windows Event heuristics; native EVTX requires conversion."
+    },
+    {
+      "id": 7,
+      "name": "Linux Syslog",
+      "category": "Linux/Unix",
+      "extensions": [
+        ".log",
+        ".syslog",
+        ".txt",
+        ".gz"
+      ],
+      "detection_method": "classic syslog regex ^MMM DD HH:MM:SS host prog[pid]: msg",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/syslog/benign/syslog_normal.log",
+      "test_status": "tested",
+      "limitations": "Dedicated sshd/sudo/useradd message extraction and year inference from file mtime. Tests: syslog_ssh_failed/accepted/ipv6, syslog_sudo, test_syslog_year_rollover. Also SOC linux_syslog.log.zip."
+    },
+    {
+      "id": 8,
+      "name": "Linux Journalctl Log",
+      "category": "Linux/Unix",
+      "extensions": [
+        ".log",
+        ".json",
+        ".txt"
+      ],
+      "detection_method": "short output matches classic syslog regex; journal JSON falls to generic JSON",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated journalctl parser. 'journalctl -o short' output is handled incidentally by the syslog parser; structured journal fields (__REALTIME_TIMESTAMP, _COMM, _PID, MESSAGE) are not mapped. No fixture."
+    },
+    {
+      "id": 9,
+      "name": "Linux Auth Log",
+      "category": "Linux/Unix",
+      "extensions": [
+        ".log",
+        ".syslog",
+        ".txt"
+      ],
+      "detection_method": "classic syslog regex plus sshd/sudo/useradd message regexes",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/auth-log/benign/authlog_normal.log",
+      "test_status": "tested",
+      "limitations": "Same syslog code path with dedicated auth field extraction. Tests cover failed/accepted password, IPv6, sudo. Also exercise the brute-force detection end-to-end."
+    },
+    {
+      "id": 10,
+      "name": "Linux Kernel Log",
+      "category": "Linux/Unix",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "syslog 'kernel:' tag incidentally; dmesg bracket timestamps unhandled",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated kernel/dmesg parser. Syslog-tagged kernel messages get generic syslog time/host; dmesg '[  1.234] ...' prefix is not recognized. No fixture."
+    },
+    {
+      "id": 11,
+      "name": "Linux Auditd Log",
+      "category": "Linux/Unix",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "line starts 'type=' and contains 'msg=audit('",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/auditd/benign/auditd_normal.log",
+      "test_status": "tested",
+      "limitations": "Dedicated parse_auditd maps uid/auid/addr/result. Test: auditd_fail in test_v23_formats.py."
+    },
+    {
+      "id": 12,
+      "name": "macOS Unified Log",
+      "category": "macOS",
+      "extensions": [
+        ".tracev3",
+        ".log",
+        ".json"
+      ],
+      "detection_method": "none (proprietary binary tracev3 not sniffed)",
+      "parser_module": "none",
+      "support_level": 0,
+      "dependencies": [
+        "external converter (`log show --style syslog/json`) required"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "Native binary parsing is ABSENT. No code detects macOS Unified Log (.tracev3) and no export format is mapped. External conversion to syslog/JSON text is required and yields only generic handling; no fixture."
+    },
+    {
+      "id": 13,
+      "name": "macOS System Log",
+      "category": "macOS",
+      "extensions": [
+        ".log",
+        ".syslog"
+      ],
+      "detection_method": "syslog-style text matched by classic syslog regex",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "ASL/system.log text is syslog-like and gets generic syslog time/host only; no macOS-specific field extraction, tests or fixture."
+    },
+    {
+      "id": 14,
+      "name": "RFC 3164 Syslog",
+      "category": "Syslog",
+      "extensions": [
+        ".syslog",
+        ".log"
+      ],
+      "detection_method": "classic MMM DD HH:MM:SS host prog[pid]: msg regex",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/syslog/benign/syslog_normal.log",
+      "test_status": "fixture available",
+      "limitations": "Handled by the same dedicated syslog parser and normalized through finalize_norm; no RFC-3164-specific conformance test (tag/PID/structured nuances not validated)."
+    },
+    {
+      "id": 15,
+      "name": "RFC 5424 Syslog",
+      "category": "Syslog",
+      "extensions": [
+        ".syslog",
+        ".log"
+      ],
+      "detection_method": "line matches ^<PRI>VERSION timestamp host app pid ...",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/syslog/benign/syslog_normal.log",
+      "test_status": "tested",
+      "limitations": "parse_rfc5424 rewrites the header to a classic syslog line, preserving the header timestamp. Tests: rfc5424_ssh, rfc5424_fw, test_rfc5424_timestamp_comes_from_the_header."
+    },
+    {
+      "id": 16,
+      "name": "BSD Syslog",
+      "category": "Syslog",
+      "extensions": [
+        ".syslog",
+        ".log"
+      ],
+      "detection_method": "classic MMM DD HH:MM:SS host prog[pid]: msg regex",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/syslog/benign/syslog_normal.log",
+      "test_status": "fixture available",
+      "limitations": "Same code path as RFC 3164 syslog; no BSD-variant-specific test or fixture label."
+    },
+    {
+      "id": 17,
+      "name": "Structured Syslog",
+      "category": "Syslog",
+      "extensions": [
+        ".syslog",
+        ".log"
+      ],
+      "detection_method": "RFC 5424 header sniff; structured-data elements not extracted",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "parse_rfc5424 parses PRI/version/timestamp/host/app/pid but treats the STRUCTURED-DATA section as part of the message; SD-IDs/SD-PARAMs are not mapped to fields. No dedicated test or fixture."
+    },
+    {
+      "id": 18,
+      "name": "Apache Access Log",
+      "category": "Web",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "Common/Combined Log Format regex ^IP - user [ts] \"REQ\" status ...",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "(external dataset not bundled)/SOC-Log-Analysis-Datasets/Applications/web_server_access.log.zip",
+      "test_status": "tested",
+      "limitations": "Dedicated CLF parse: UTC time, IPv4/IPv6, user, method, path, status, UA. Tests: apache_combined, apache_combined_ipv6, test_apache_combined_timestamp_and_ipv6."
+    },
+    {
+      "id": 19,
+      "name": "Apache Error Log",
+      "category": "Web",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "'[client ' or '[Wed Nov 04 ...]' timestamp bracket",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/apache-error/benign/apache_error_normal.log",
+      "test_status": "tested",
+      "limitations": "Dedicated 2.4 error parse of client IP (ip, ip:port, bracketed IPv6). Tests: apache_error_2_4_with_port, apache_error_ipv6_bracketed_with_port."
+    },
+    {
+      "id": 20,
+      "name": "Nginx Access Log",
+      "category": "Web",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "Common/Combined Log Format regex (shared with Apache)",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/nginx/benign/nginx_api_developer.log",
+      "test_status": "fixture available",
+      "limitations": "No nginx-access-specific named unit test; parsed by the shared Apache CLF parser and covered by the labeled corpus regression. Custom log formats are not supported."
+    },
+    {
+      "id": 21,
+      "name": "Nginx Error Log",
+      "category": "Web",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "line starts YYYY/MM/DD and contains 'client:' / 'request:'",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/nginx-error/benign/nginx_error_normal.log",
+      "test_status": "tested",
+      "limitations": "Dedicated extraction of client IP, method and request path. Tests: nginx_error_real_format, test_nginx_and_apache_error_lines_feed_web_detections."
+    },
+    {
+      "id": 22,
+      "name": "IIS Access Log",
+      "category": "Web",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "W3C extended default 14-field order regex",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/iis/benign/iis_normal.log",
+      "test_status": "tested",
+      "limitations": "Parses only the default field order; custom '#Fields:' orders are NOT interpreted. Tests: iis_w3c, iis_w3c_user."
+    },
+    {
+      "id": 23,
+      "name": "IIS Error Log",
+      "category": "Web",
+      "extensions": [
+        ".log",
+        ".xml"
+      ],
+      "detection_method": "none specific; generic text / Windows Event XML fallback only",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated IIS error-log parser or fixture; only generic text/XML handling. Requires export to a recognized text format for meaningful extraction."
+    },
+    {
+      "id": 24,
+      "name": "Tomcat Access Log",
+      "category": "Web",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "only if the line matches the Apache CLF regex",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Tomcat-specific parser. Default Tomcat access lines that happen to be CLF are parsed by the Apache regex; no dedicated field extraction, tests or fixture."
+    },
+    {
+      "id": 25,
+      "name": "Tomcat Catalina Log",
+      "category": "Web",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "none specific; generic text/KV fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Catalina parser, tests or fixture; Catalina's multiline Java stack traces are not correlated."
+    },
+    {
+      "id": 26,
+      "name": "OpenSSH Log",
+      "category": "Identity",
+      "extensions": [
+        ".log",
+        ".syslog",
+        ".txt"
+      ],
+      "detection_method": "syslog tag 'sshd' with Failed/Accepted/Invalid user regexes",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/auth-log/benign/authlog_normal.log",
+      "test_status": "tested",
+      "limitations": "Dedicated sshd message field extraction. Tests: syslog_ssh_failed, syslog_ssh_accepted, syslog_ssh_ipv6, datetime_ssh."
+    },
+    {
+      "id": 27,
+      "name": "SSHD Log",
+      "category": "Identity",
+      "extensions": [
+        ".log",
+        ".syslog",
+        ".txt"
+      ],
+      "detection_method": "syslog tag 'sshd' with auth regexes (same path as OpenSSH)",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/auth-log/benign/authlog_normal.log",
+      "test_status": "tested",
+      "limitations": "Alias of the OpenSSH/sshd path; same dedicated tests and fixtures apply."
+    },
+    {
+      "id": 28,
+      "name": "RADIUS Log",
+      "category": "Identity",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "syslog/KV substring sniff only",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated RADIUS parser (User-Name/NAS-IP-Address/Calling-Station-Id not mapped). FreeRADIUS lines fall to generic syslog/KV; no fixture."
+    },
+    {
+      "id": 29,
+      "name": "LDAP Log",
+      "category": "Identity",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic syslog/KV fallback only",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated LDAP directory-log parser, tests or fixture; generic text extraction only."
+    },
+    {
+      "id": 30,
+      "name": "Active Directory Log",
+      "category": "Identity",
+      "extensions": [
+        ".log",
+        ".xml",
+        ".json"
+      ],
+      "detection_method": "Windows EventID=/XML heuristic for AD event IDs; detections/active_directory.py",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/evtx/benign/windows_normal_logons.xml",
+      "test_status": "fixture available",
+      "limitations": "No AD-specific parser module; AD events are handled by the generic Windows Event text/XML path and feed dedicated AD detections. No AD-named unit test; native EVTX needs conversion."
+    },
+    {
+      "id": 31,
+      "name": "Kerberos Log",
+      "category": "Identity",
+      "extensions": [
+        ".log",
+        ".xml",
+        ".txt"
+      ],
+      "detection_method": "Windows EventID 4768/4769/4771 heuristic",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "tested",
+      "limitations": "Named test windows_4768_sample_style maps to kerberos_preauth, but no dedicated Kerberos fixture. Only Windows-export Kerberos events are covered; TCP dump/AS-REQ binary capture is not."
+    },
+    {
+      "id": 32,
+      "name": "SAML Authentication Log",
+      "category": "Identity",
+      "extensions": [
+        ".log",
+        ".xml",
+        ".txt"
+      ],
+      "detection_method": "none specific",
+      "parser_module": "none",
+      "support_level": 0,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No SAML assertion/response parser; XML in SAML is not the Windows Event XML handled by xmlevents. No fixture."
+    },
+    {
+      "id": 33,
+      "name": "OAuth Authentication Log",
+      "category": "Identity",
+      "extensions": [
+        ".log",
+        ".json",
+        ".txt"
+      ],
+      "detection_method": "none specific (generic JSON only)",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 0,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No OAuth token/authorization-log parser or fixture; OAuth-style records fall to generic JSON with no dedicated field mapping."
+    },
+    {
+      "id": 34,
+      "name": "ADFS Log",
+      "category": "Identity",
+      "extensions": [
+        ".log",
+        ".xml",
+        ".evtx"
+      ],
+      "detection_method": "generic Windows EventID/XML heuristic",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [
+        "external converter for EVTX if binary"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No ADFS-specific parser, tests or fixture; only generic Windows Event handling after conversion."
+    },
+    {
+      "id": 35,
+      "name": "Cisco ASA Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "'%ASA-' substring",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/cisco-asa/benign/cisco_asa_normal.log",
+      "test_status": "tested",
+      "limitations": "parse_asa maps action/src/dst/port/severity. Tests: asa_deny, asa_built in test_v23_formats.py."
+    },
+    {
+      "id": 36,
+      "name": "Cisco Firepower Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".json",
+        ".txt"
+      ],
+      "detection_method": "none specific (ASA '%ASA-' sniff does not match Firepower eStreamer)",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Cisco Firepower/eStreamer parser or fixture; only generic text handling. The ASA parser is a different format."
+    },
+    {
+      "id": 37,
+      "name": "Palo Alto Traffic Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".csv",
+        ".txt"
+      ],
+      "detection_method": "comma-separated row containing TRAFFIC tag within first 200 chars",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/panos/benign/panos_normal_traffic.log",
+      "test_status": "tested",
+      "limitations": "parse_panos maps src/dst/zone/app/action. Test test_panos_threat_and_vpc_and_zeek_and_mysql includes PAN-OS rows."
+    },
+    {
+      "id": 38,
+      "name": "Palo Alto Threat Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".csv",
+        ".txt"
+      ],
+      "detection_method": "comma-separated row containing THREAT tag within first 200 chars",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/panos/benign/panos_normal_traffic.log",
+      "test_status": "tested",
+      "limitations": "Same parse_panos with a dedicated vendor_threat block; the named test uses a THREAT row and asserts HIGH/CRITICAL severity."
+    },
+    {
+      "id": 39,
+      "name": "FortiGate Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "'devname=' plus 'logid=' key/value pair",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/fortigate/benign/fortigate_normal.log",
+      "test_status": "tested",
+      "limitations": "parse_fortigate maps src/dst/action/UTM threat fields. Test: fortigate in test_v23_formats.py."
+    },
+    {
+      "id": 40,
+      "name": "Sophos Firewall Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".json"
+      ],
+      "detection_method": "generic KV / JSON fallback only",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Sophos firewall parser, tests or fixture; generic field extraction only."
+    },
+    {
+      "id": 41,
+      "name": "Check Point Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic text/KV fallback only",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Check Point LEAF/CVE parser; LEEF-shaped logs use the generic LEEF path only if exported as LEEF. No fixture or tests."
+    },
+    {
+      "id": 42,
+      "name": "SonicWall Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic text/KV fallback only",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated SonicWall parser, tests or fixture."
+    },
+    {
+      "id": 43,
+      "name": "pfSense Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "syslog plus generic SRC=/DST= firewall heuristic",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No pfSense-specific parser or fixture; filtered logs exported as syslog/key-value get only generic handling."
+    },
+    {
+      "id": 44,
+      "name": "Juniper SRX Log",
+      "category": "Firewall",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "'RT_FLOW' substring",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/juniper-srx/benign/juniper_srx_normal.log",
+      "test_status": "tested",
+      "limitations": "parse_juniper_srx maps session action and endpoints. Test: juniper in test_v23_formats.py."
+    },
+    {
+      "id": 45,
+      "name": "Snort Alert Log",
+      "category": "IDS/IPS",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "'[**]' fast-alert marker",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/snort/benign/snort_normal.log",
+      "test_status": "tested",
+      "limitations": "parse_snort maps signature/classification/priority/src/dst. Test: snort in test_v23_formats.py."
+    },
+    {
+      "id": 46,
+      "name": "Snort Unified2 Log",
+      "category": "IDS/IPS",
+      "extensions": [
+        ".unified2",
+        ".bin",
+        ".log"
+      ],
+      "detection_method": "none (binary records not sniffed); requires conversion to fast-log-like text",
+      "parser_module": "external conversion required",
+      "support_level": 1,
+      "dependencies": [
+        "external converter (u2boat / barnyard2 or equivalent) required"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "Native binary parsing is ABSENT. Unified2 is a binary IDS event format, not a log text stream; LogParser cannot read it. External conversion to Snort fast-alert text is required, after which the '[**]' parser applies. No fixture."
+    },
+    {
+      "id": 47,
+      "name": "Suricata EVE JSON",
+      "category": "IDS/IPS",
+      "extensions": [
+        ".json",
+        ".ndjson",
+        ".log"
+      ],
+      "detection_method": "JSON with event_type in alert/dns/http/tls/flow",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/suricata/benign/suricata_normal_traffic.json",
+      "test_status": "tested",
+      "limitations": "Dedicated _parse_suricata maps alert signature/severity/dns. Tests: suricata_alert, suricata_dns. Also SOC real_lab_samples/suricata_nids_eve.json."
+    },
+    {
+      "id": 48,
+      "name": "Suricata Fast Log",
+      "category": "IDS/IPS",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "'[**]' marker handled by the Snort fast parser",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 3,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Suricata-fast-specific test or fixture (the Suricata fixture is EVE JSON). Fast-style lines are parsed by the shared Snort '[**]' parser and normalized; evidence is indirect."
+    },
+    {
+      "id": 49,
+      "name": "Zeek Conn Log",
+      "category": "Network Security",
+      "extensions": [
+        ".log",
+        ".tsv"
+      ],
+      "detection_method": "'#fields' / '#path' directives then tab-separated rows",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/zeek/benign/zeek_normal_http.log",
+      "test_status": "tested",
+      "limitations": "parse_zeek maps uid/src/dst/ports/proto/conn_state. Test test_panos_threat_and_vpc_and_zeek_and_mysql includes a conn.log row."
+    },
+    {
+      "id": 50,
+      "name": "Zeek DNS Log",
+      "category": "Network Security",
+      "extensions": [
+        ".log",
+        ".tsv"
+      ],
+      "detection_method": "'#fields' directive, tab-separated Zeek rows",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/zeek/benign/zeek_normal_http.log",
+      "test_status": "fixture available",
+      "limitations": "Same parse_zeek TSV engine; the labeled Zeek fixture and corpus test exercise the family but no DNS-specific named unit test asserts query/answer fields."
+    },
+    {
+      "id": 51,
+      "name": "Zeek HTTP Log",
+      "category": "Network Security",
+      "extensions": [
+        ".log",
+        ".tsv"
+      ],
+      "detection_method": "'#fields' directive, tab-separated Zeek rows",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/zeek/benign/zeek_normal_http.log",
+      "test_status": "fixture available",
+      "limitations": "The available Zeek fixture is an HTTP log and is covered by the corpus regression, but no HTTP-specific named unit test asserts method/URI/status fields."
+    },
+    {
+      "id": 52,
+      "name": "Zeek SSL Log",
+      "category": "Network Security",
+      "extensions": [
+        ".log",
+        ".tsv"
+      ],
+      "detection_method": "'#fields' directive, tab-separated Zeek rows",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "Same parse_zeek engine; no SSL/TLS-specific test or fixture. The generic TSV mapping only maps fields named like conn columns."
+    },
+    {
+      "id": 53,
+      "name": "Security Onion Logs",
+      "category": "Network Security",
+      "extensions": [
+        ".log",
+        ".json",
+        ".tsv"
+      ],
+      "detection_method": "no umbrella detection; constituent Suricata/Zeek formats sniffed individually",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "Security Onion is a distribution, not a single log format. Its Suricata/Zeek components are parsed by their own paths; there is no Security-Onion-specific parser, tests or fixture."
+    },
+    {
+      "id": 54,
+      "name": "BIND DNS Log",
+      "category": "DNS",
+      "extensions": [
+        ".log",
+        ".syslog"
+      ],
+      "detection_method": "syslog tag 'named' only; query fields not extracted",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated BIND named query-log parser. Syslog-tagged named lines get time/host only; the dedicated DNS parser expects 'SRC= ... QUERY= ... TYPE=' and does not match BIND format. No fixture."
+    },
+    {
+      "id": 55,
+      "name": "Microsoft DNS Log",
+      "category": "DNS",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".evtx"
+      ],
+      "detection_method": "generic text/Windows Event heuristic",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [
+        "external converter for EVTX if binary"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Microsoft DNS debug/audit parser; only generic handling. No tests or fixture."
+    },
+    {
+      "id": 56,
+      "name": "Pi-hole Log",
+      "category": "DNS",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic text/syslog fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Pi-hole/DNSMASQ query-log parser, tests or fixture."
+    },
+    {
+      "id": 57,
+      "name": "DNS Query Log",
+      "category": "DNS",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".json"
+      ],
+      "detection_method": "regex SRC=<ip> QUERY=<domain> TYPE=<type>",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "(external dataset not bundled)/SOC-Log-Analysis-Datasets/Network/dns_query_logs.jsonl.zip",
+      "test_status": "tested",
+      "limitations": "Named tests dns_custom and dns_ipv6 assert query/record-type extraction; the available fixture is generic SOC JSONL, not the custom SRC=/QUERY= format."
+    },
+    {
+      "id": 58,
+      "name": "DNS Response Log",
+      "category": "DNS",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".json"
+      ],
+      "detection_method": "none specific (only query direction has a dedicated parser)",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated DNS response/rcode/answer extraction; response-shaped lines fall to generic JSON/KV. No fixture."
+    },
+    {
+      "id": 59,
+      "name": "DNS Debug Log",
+      "category": "DNS",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "none",
+      "parser_module": "none",
+      "support_level": 0,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Microsoft DNS debug-log parser (packet-level receive/send records); no fixture. Requires external preprocessing into a recognized text format."
+    },
+    {
+      "id": 60,
+      "name": "Postfix Log",
+      "category": "Email",
+      "extensions": [
+        ".log",
+        ".syslog"
+      ],
+      "detection_method": "syslog tag 'postfix/smtpd' only",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Postfix parser: queue IDs, from/to, relay and status are not mapped. No fixture."
+    },
+    {
+      "id": 61,
+      "name": "Exim Log",
+      "category": "Email",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Exim parser, tests or fixture."
+    },
+    {
+      "id": 62,
+      "name": "Sendmail Log",
+      "category": "Email",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Sendmail parser, tests or fixture."
+    },
+    {
+      "id": 63,
+      "name": "Exchange Message Tracking Log",
+      "category": "Email",
+      "extensions": [
+        ".csv",
+        ".log"
+      ],
+      "detection_method": "generic CSV fallback only",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Exchange message-tracking mapper; generic CSV copies columns to extra with no sender/recipient/subject field mapping. No fixture."
+    },
+    {
+      "id": 64,
+      "name": "Exchange Transport Log",
+      "category": "Email",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Exchange transport-agent log parser, tests or fixture."
+    },
+    {
+      "id": 65,
+      "name": "Proofpoint Log",
+      "category": "Email",
+      "extensions": [
+        ".log",
+        ".json",
+        ".syslog"
+      ],
+      "detection_method": "generic syslog/JSON fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Proofpoint mail-security parser, tests or fixture."
+    },
+    {
+      "id": 66,
+      "name": "Mimecast Log",
+      "category": "Email",
+      "extensions": [
+        ".log",
+        ".json"
+      ],
+      "detection_method": "generic JSON fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Mimecast parser, tests or fixture."
+    },
+    {
+      "id": 67,
+      "name": "Email Gateway Log",
+      "category": "Email",
+      "extensions": [
+        ".jsonl",
+        ".json",
+        ".log"
+      ],
+      "detection_method": "generic JSON/NDJSON fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "(external dataset not bundled)/SOC-Log-Analysis-Datasets/Email_and_DLP/email_gateway_events.jsonl.zip",
+      "test_status": "fixture available",
+      "limitations": "A large real SOC fixture exists and is parsed by the generic JSON path, but there is no email-gateway-specific field mapper or named test asserting sender/recipient/verdict fields."
+    },
+    {
+      "id": 68,
+      "name": "Squid Proxy Log",
+      "category": "Proxy",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "none specific (CLF-like with extra fields may not match)",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Squid native access-log parser, tests or fixture."
+    },
+    {
+      "id": 69,
+      "name": "Bluecoat Proxy Log",
+      "category": "Proxy",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "none specific",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Bluecoat parser, tests or fixture."
+    },
+    {
+      "id": 70,
+      "name": "Zscaler Log",
+      "category": "Proxy",
+      "extensions": [
+        ".log",
+        ".json",
+        ".syslog"
+      ],
+      "detection_method": "generic syslog/JSON fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Zscaler parser, tests or fixture."
+    },
+    {
+      "id": 71,
+      "name": "Web Proxy Log",
+      "category": "Proxy",
+      "extensions": [
+        ".log",
+        ".json",
+        ".txt"
+      ],
+      "detection_method": "generic JSON/KV fallback; proxy SOC fixture parsed generically",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "(external dataset not bundled)/SOC-Log-Analysis-Datasets/Network/proxy_access.log.zip",
+      "test_status": "fixture available",
+      "limitations": "The SOC proxy-access fixture is ingested, but only via generic JSON/KV fields; there is no proxy-specific parser asserting URL/category/action."
+    },
+    {
+      "id": 72,
+      "name": "Reverse Proxy Log",
+      "category": "Proxy",
+      "extensions": [
+        ".log",
+        ".json",
+        ".txt"
+      ],
+      "detection_method": "HAProxy 'haproxy[' / Traefik JSON / Cloudflare JSON sniff",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/haproxy/benign/haproxy_normal.log",
+      "test_status": "fixture available",
+      "limitations": "Dedicated HAProxy, Traefik and Cloudflare parsers exist and have corpus fixtures, but no single 'reverse proxy' format or named test; coverage is vendor-specific only."
+    },
+    {
+      "id": 73,
+      "name": "OpenVPN Log",
+      "category": "VPN",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic syslog/text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "(external dataset not bundled)/SOC-Log-Analysis-Datasets/Network/vpn_access.log.zip",
+      "test_status": "fixture available",
+      "limitations": "No dedicated OpenVPN parser: the SOC VPN fixture is ingested generically and there is no named test for OpenVPN auth/peer fields."
+    },
+    {
+      "id": 74,
+      "name": "WireGuard Log",
+      "category": "VPN",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic syslog/text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated WireGuard parser, tests or fixture."
+    },
+    {
+      "id": 75,
+      "name": "AnyConnect Log",
+      "category": "VPN",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic syslog/text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Cisco AnyConnect parser, tests or fixture."
+    },
+    {
+      "id": 76,
+      "name": "GlobalProtect Log",
+      "category": "VPN",
+      "extensions": [
+        ".log",
+        ".csv",
+        ".txt"
+      ],
+      "detection_method": "PAN-OS CSV 'GLOBALPROTECT' tag path exists but not separately tested",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "parse_panos recognizes a GLOBALPROTECT row type, but there is no GlobalProtect-specific test or fixture and field coverage is not validated."
+    },
+    {
+      "id": 77,
+      "name": "IPsec VPN Log",
+      "category": "VPN",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic syslog/text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated IPsec VPN parser, tests or fixture."
+    },
+    {
+      "id": 78,
+      "name": "SSL VPN Log",
+      "category": "VPN",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic syslog/text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated SSL VPN parser, tests or fixture."
+    },
+    {
+      "id": 79,
+      "name": "AWS CloudTrail",
+      "category": "Cloud",
+      "extensions": [
+        ".json",
+        ".ndjson"
+      ],
+      "detection_method": "JSON with eventName + eventSource / 'Records' container",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/cloudtrail/benign/cloudtrail_normal_operations.json",
+      "test_status": "tested",
+      "limitations": "Dedicated _parse_cloudtrail with all JSON container shapes. Tests: cloudtrail_login_failure, cloudtrail_create_key, container-shape tests."
+    },
+    {
+      "id": 80,
+      "name": "AWS VPC Flow Log",
+      "category": "Cloud",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "header 'version account-id interface-id ... action log-status' then space-delimited rows",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/vpc-flow/benign/vpc_flow_benign.log",
+      "test_status": "tested",
+      "limitations": "parse_vpc maps 5-tuple and action; NODATA/SKIPDATA rows handled. Test in test_v23_formats.py."
+    },
+    {
+      "id": 81,
+      "name": "AWS GuardDuty Log",
+      "category": "Cloud",
+      "extensions": [
+        ".json"
+      ],
+      "detection_method": "JSON with accountId + arn + severity + type + service",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/guardduty/benign/guardduty_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated _m_guardduty mapper and real fixture with corpus regression, but no named unit test in test_formats.py/test_v23_formats.py asserting findings fields."
+    },
+    {
+      "id": 82,
+      "name": "AWS CloudWatch Log",
+      "category": "Cloud",
+      "extensions": [
+        ".json",
+        ".log"
+      ],
+      "detection_method": "generic JSON / JSON-container fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No CloudWatch log-event/subscription envelope parser; exported JSON events go through the generic JSON path. No fixture or named test."
+    },
+    {
+      "id": 83,
+      "name": "Azure Activity Log",
+      "category": "Cloud",
+      "extensions": [
+        ".json"
+      ],
+      "detection_method": "JSON with operationName + caller + eventTimestamp",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/azure-activity/benign/azure_activity_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated _m_azure_activity mapper and corpus fixture; no named unit test asserting role-assignment fields."
+    },
+    {
+      "id": 84,
+      "name": "Azure Audit Log",
+      "category": "Cloud",
+      "extensions": [
+        ".json"
+      ],
+      "detection_method": "Azure sign-in (userPrincipalName/ipAddress/createdDateTime) and activity mappers",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/azure-ad-signin/benign/azure_normal_corporate.json",
+      "test_status": "fixture available",
+      "limitations": "Azure AD sign-in/activity/NSG JSON mappers exist and have fixtures; no single 'Azure Audit Log' format or named unit test."
+    },
+    {
+      "id": 85,
+      "name": "Azure Defender Log",
+      "category": "Cloud",
+      "extensions": [
+        ".json"
+      ],
+      "detection_method": "JSON with AlertId / ActionType + DeviceName (_m_mdatp)",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/mdatp/benign/mdatp_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated Microsoft Defender for Endpoint mapper and corpus fixture; no named unit test asserting threat fields."
+    },
+    {
+      "id": 86,
+      "name": "Microsoft Entra ID Log",
+      "category": "Identity",
+      "extensions": [
+        ".json"
+      ],
+      "detection_method": "JSON with userPrincipalName + ipAddress + createdDateTime",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/azure-ad-signin/benign/azure_normal_corporate.json",
+      "test_status": "fixture available",
+      "limitations": "Handled by the Azure AD sign-in mapper (risky sign-in/MFA fatigue detections) with a real fixture; no named unit test and no ADFS/identity-protection-specific mapper."
+    },
+    {
+      "id": 87,
+      "name": "GCP Audit Log",
+      "category": "Cloud",
+      "extensions": [
+        ".json"
+      ],
+      "detection_method": "JSON with protoPayload",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/gcp-audit/benign/gcp_normal_operations.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated _m_gcp mapper and corpus fixture; no named unit test asserting methodName/caller fields."
+    },
+    {
+      "id": 88,
+      "name": "GCP Cloud Logging",
+      "category": "Cloud",
+      "extensions": [
+        ".json",
+        ".ndjson"
+      ],
+      "detection_method": "generic JSON; protoPayload audit records use _m_gcp",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Cloud Logging envelope parser (logName/resource/severity/textPayload); only its audit subset is mapped via the GCP audit matcher. No dedicated fixture."
+    },
+    {
+      "id": 89,
+      "name": "Docker JSON Log",
+      "category": "Container",
+      "extensions": [
+        ".json",
+        ".log",
+        ".ndjson"
+      ],
+      "detection_method": "generic JSON/NDJSON with log/stream/time fields",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Docker-specific JSON-log mapper; generic JSON extraction only. No fixture or named test."
+    },
+    {
+      "id": 90,
+      "name": "Docker Daemon Log",
+      "category": "Container",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic syslog/text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Docker daemon-specific parser; generic text/time extraction only. No fixture."
+    },
+    {
+      "id": 91,
+      "name": "Kubernetes Audit Log",
+      "category": "Container",
+      "extensions": [
+        ".json",
+        ".ndjson"
+      ],
+      "detection_method": "JSON with kind=Event and auditID",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/k8s-audit/benign/k8s_normal_operations.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated _m_k8s mapper and corpus fixture; no named unit test asserting user/verb/resource fields."
+    },
+    {
+      "id": 92,
+      "name": "Kubernetes Event Log",
+      "category": "Container",
+      "extensions": [
+        ".json",
+        ".log"
+      ],
+      "detection_method": "generic JSON fallback (audit matcher requires auditID)",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Kubernetes Events (involvedObject/reason/message) mapper; Kubernetes audit records are a different format. No fixture."
+    },
+    {
+      "id": 93,
+      "name": "Kubernetes API Server Log",
+      "category": "Container",
+      "extensions": [
+        ".log",
+        ".json"
+      ],
+      "detection_method": "audit JSON with auditID handled by _m_k8s; plain text unhandled",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 3,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/k8s-audit/benign/k8s_normal_operations.json",
+      "test_status": "fixture available",
+      "limitations": "API-server audit events are covered by the k8s JSON mapper when exported as audit JSON; plain API-server text logs are not parsed. No API-server-specific named test."
+    },
+    {
+      "id": 94,
+      "name": "OpenShift Audit Log",
+      "category": "Container",
+      "extensions": [
+        ".json",
+        ".log"
+      ],
+      "detection_method": "generic JSON/KV fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No OpenShift-specific audit parser, tests or fixture; Kubernetes audit mapper does not explicitly handle OpenShift extensions."
+    },
+    {
+      "id": 95,
+      "name": "Microsoft Defender Log",
+      "category": "Endpoint/EDR",
+      "extensions": [
+        ".json"
+      ],
+      "detection_method": "JSON with AlertId or ActionType+DeviceName",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/mdatp/benign/mdatp_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated _m_mdatp mapper with corpus fixture; no named unit test asserting alert fields."
+    },
+    {
+      "id": 96,
+      "name": "CrowdStrike Falcon Log",
+      "category": "Endpoint/EDR",
+      "extensions": [
+        ".json",
+        ".ndjson"
+      ],
+      "detection_method": "JSON with event_simpleName",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/crowdstrike/benign/crowdstrike_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated _m_crowdstrike mapper and corpus fixture; no named unit test asserting detection fields."
+    },
+    {
+      "id": 97,
+      "name": "SentinelOne Log",
+      "category": "Endpoint/EDR",
+      "extensions": [
+        ".json"
+      ],
+      "detection_method": "JSON with threatInfo",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/sentinelone/benign/sentinelone_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated _m_sentinelone mapper and corpus fixture; no named unit test asserting threat fields."
+    },
+    {
+      "id": 98,
+      "name": "Carbon Black Log",
+      "category": "Endpoint/EDR",
+      "extensions": [
+        ".json"
+      ],
+      "detection_method": "JSON with type starting ingress.event/watchlist.hit/feed.",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/carbonblack/benign/carbonblack_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated _m_carbonblack mapper and corpus fixture; no named unit test asserting process fields."
+    },
+    {
+      "id": 99,
+      "name": "Trellix Log",
+      "category": "Endpoint/EDR",
+      "extensions": [
+        ".log",
+        ".json",
+        ".cef"
+      ],
+      "detection_method": "CEF/LEEF only if exported that way; otherwise generic",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Trellix/McAfee ePO-specific parser, tests or fixture; only generic CEF handling if the export uses CEF."
+    },
+    {
+      "id": 100,
+      "name": "Sophos Endpoint Log",
+      "category": "Endpoint/EDR",
+      "extensions": [
+        ".log",
+        ".json",
+        ".cef"
+      ],
+      "detection_method": "CEF/LEEF only if exported that way; otherwise generic",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Sophos endpoint parser, named test or fixture. Only CEF/LEEF-shaped exports use the generic CEF path; native endpoint telemetry is unsupported."
+    },
+    {
+      "id": 101,
+      "name": "CEF",
+      "category": "SIEM Interop",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".cef"
+      ],
+      "detection_method": "'CEF:' substring",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/cef/benign/cef_firewall_normal.log",
+      "test_status": "fixture available",
+      "limitations": "parse_cef_leef maps extension key/value pairs and vendor threats with a real fixture and corpus test; no named unit test in test_formats.py."
+    },
+    {
+      "id": 102,
+      "name": "LEEF",
+      "category": "SIEM Interop",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".leef"
+      ],
+      "detection_method": "'LEEF:' substring",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/leef/benign/leef_normal_events.log",
+      "test_status": "fixture available",
+      "limitations": "parse_cef_leef handles LEEF 1.0/2.0 with a real fixture and corpus test; no named unit test in test_formats.py."
+    },
+    {
+      "id": 103,
+      "name": "ArcSight Event Log",
+      "category": "SIEM Interop",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "CEF path only if events are CEF-encoded",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated ArcSight ESM/SmartMessage parser; only CEF-encoded exports use the CEF path. No fixture or named test."
+    },
+    {
+      "id": 104,
+      "name": "QRadar Event Log",
+      "category": "SIEM Interop",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "LEEF/CEF path only if exported that way",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated QRadar offense/SmartMessage parser; no fixture or named test."
+    },
+    {
+      "id": 105,
+      "name": "Splunk Raw Event",
+      "category": "SIEM Interop",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".json"
+      ],
+      "detection_method": "generic text/JSON fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Splunk-specific raw-event metadata parser; only the underlying log format matters. No fixture or named test."
+    },
+    {
+      "id": 106,
+      "name": "Elastic ECS Event",
+      "category": "SIEM Interop",
+      "extensions": [
+        ".json",
+        ".ndjson"
+      ],
+      "detection_method": "JSON with @timestamp + object 'event' + source/process/url",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/ecs/benign/ecs_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Dedicated _m_ecs mapper (auth/process/web/network) with corpus fixture; no named unit test and no full ECS field coverage."
+    },
+    {
+      "id": 107,
+      "name": "Plain Text Log",
+      "category": "Generic",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "fallback: no parser matched -> event_type 'unknown'",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "tested",
+      "limitations": "Named test 'plain_text' asserts the unknown-event fallback. No field extraction beyond raw text; no real fixture."
+    },
+    {
+      "id": 108,
+      "name": "JSON Log",
+      "category": "Generic",
+      "extensions": [
+        ".json",
+        ".ndjson"
+      ],
+      "detection_method": "leading '{' or whole-document JSON with container unwrap",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/ecs/benign/ecs_normal.json",
+      "test_status": "tested",
+      "limitations": "Generic JSON/NDJSON and container parsing is well tested (json_login, json_epoch_time, container shapes); without a vendor matcher only common fields are copied to extra."
+    },
+    {
+      "id": 109,
+      "name": "XML Log",
+      "category": "Generic",
+      "extensions": [
+        ".xml"
+      ],
+      "detection_method": "leading '<' + looks_like_event_xml (Windows Event XML only)",
+      "parser_module": "cluestream/xmlevents.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/evtx/benign/windows_normal_logons.xml",
+      "test_status": "tested",
+      "limitations": "Only Windows/Sysmon Event XML is mapped (XXE/DTD rejected); arbitrary XML logs are not. Tests: XML 4625 and Sysmon XML."
+    },
+    {
+      "id": 110,
+      "name": "CSV Log",
+      "category": "Generic",
+      "extensions": [
+        ".csv",
+        ".tsv"
+      ],
+      "detection_method": "file suffix .csv -> csv.DictReader",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/generic-csv/benign/generic_normal_api.csv",
+      "test_status": "tested",
+      "limitations": "Generic CSV row mapping plus dedicated PostgreSQL/web/signup row mappers. Tests: headerless signup CSV, postgres CSV; generic column names are not canonicalized."
+    },
+    {
+      "id": 111,
+      "name": "INI Style Log",
+      "category": "Generic",
+      "extensions": [
+        ".ini",
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic text/KV fallback only",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No INI/config-style log parser, tests or fixture; 'key=value' lines are handled by the generic KV regex only per line."
+    },
+    {
+      "id": 112,
+      "name": "Key-Value Log",
+      "category": "Generic",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic key=value regex (quoted or bare values)",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "tested",
+      "limitations": "Named test kv_generic asserts src/user extraction; generic event_type 'kv_event' and limited canonical action mapping. No real fixture."
+    },
+    {
+      "id": 113,
+      "name": "Java Log4j Log",
+      "category": "Application",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "datetime-prefix heuristic if pattern starts with a timestamp",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Log4j pattern parser; only the generic timestamp-prefix/KV path may extract fields. Thread/level/class are not mapped. No fixture."
+    },
+    {
+      "id": 114,
+      "name": "Logback Log",
+      "category": "Application",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "datetime-prefix heuristic if pattern starts with a timestamp",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Logback-specific parser, tests or fixture; same limitations as Log4j."
+    },
+    {
+      "id": 115,
+      "name": ".NET Trace Log",
+      "category": "Application",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".etl"
+      ],
+      "detection_method": "none specific; generic text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No .NET Trace/ETW parser, tests or fixture; binary ETL is not readable."
+    },
+    {
+      "id": 116,
+      "name": "Python Logging Log",
+      "category": "Application",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "datetime-prefix heuristic on default formatter output",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Python logging parser; default 'YYYY-MM-DD HH:MM:SS,mmm - name - LEVEL - msg' lines get generic time/text. No fixture."
+    },
+    {
+      "id": 117,
+      "name": "Node.js Winston Log",
+      "category": "Application",
+      "extensions": [
+        ".log",
+        ".json",
+        ".ndjson"
+      ],
+      "detection_method": "generic JSON fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No Winston-specific parser, tests or fixture; structured JSON goes through the generic JSON path."
+    },
+    {
+      "id": 118,
+      "name": "MySQL Error Log",
+      "category": "Database",
+      "extensions": [
+        ".log",
+        ".err"
+      ],
+      "detection_method": "generic text fallback (MySQLState tracks slow-log headers only)",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/mysql/benign/mysql_normal.log",
+      "test_status": "fixture available",
+      "limitations": "No dedicated MySQL error-log field extraction; the corpus fixture is parsed generically. MySQL slow-query and Postgres CSV have dedicated handling instead."
+    },
+    {
+      "id": 119,
+      "name": "MySQL General Query Log",
+      "category": "Database",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "MySQLState 'Tcp connection'/Query header heuristic",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/mysql/benign/mysql_normal.log",
+      "test_status": "fixture available",
+      "limitations": "MySQLState is designed for slow-log style headers; general-query-specific field extraction is not validated and there is no named test."
+    },
+    {
+      "id": 120,
+      "name": "MySQL Slow Query Log",
+      "category": "Database",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "'# Time:' / '# User@Host:' / '# Query_time:' MySQL state headers",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/mysql/benign/mysql_normal.log",
+      "test_status": "fixture available",
+      "limitations": "Dedicated linefmt.MySQLState parses slow-query header blocks into db_query events and feeds DB_ATTACK detection; corpus fixture present, no named unit test in test_formats.py."
+    },
+    {
+      "id": 121,
+      "name": "PostgreSQL Log",
+      "category": "Database",
+      "extensions": [
+        ".csv",
+        ".log"
+      ],
+      "detection_method": "CSV header with log_time,user_name,database_name,connection_from,...",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 5,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/postgresql/benign/postgresql_normal.csv",
+      "test_status": "tested",
+      "limitations": "parse_postgres_csv_row maps auth failures and query text. Test: test_postgres_csv_auth_failure."
+    },
+    {
+      "id": 122,
+      "name": "MSSQL Audit Log",
+      "category": "Database",
+      "extensions": [
+        ".log",
+        ".xml",
+        ".evtx"
+      ],
+      "detection_method": "generic text/Windows Event heuristic",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [
+        "external converter for EVTX if binary"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated SQL Server audit parser, tests or fixture; DB attack patterns look only at db_query/normalized query fields."
+    },
+    {
+      "id": 123,
+      "name": "Oracle Audit Log",
+      "category": "Database",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".xml"
+      ],
+      "detection_method": "generic text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Oracle audit parser, tests or fixture."
+    },
+    {
+      "id": 124,
+      "name": "MongoDB Log",
+      "category": "Database",
+      "extensions": [
+        ".log",
+        ".json"
+      ],
+      "detection_method": "generic JSON fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated MongoDB structured-log parser, tests or fixture."
+    },
+    {
+      "id": 125,
+      "name": "Redis Log",
+      "category": "Database",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic text fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Redis log parser, tests or fixture."
+    },
+    {
+      "id": 126,
+      "name": "Cisco IOS Log",
+      "category": "Network Device",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "syslog/key-value fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Cisco IOS syslog parser, tests or fixture; generic ACL/SRC= fields only."
+    },
+    {
+      "id": 127,
+      "name": "Cisco Nexus Log",
+      "category": "Network Device",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "syslog/key-value fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Nexus parser, tests or fixture."
+    },
+    {
+      "id": 128,
+      "name": "Aruba Log",
+      "category": "Network Device",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic text/KV fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated Aruba parser, tests or fixture."
+    },
+    {
+      "id": 129,
+      "name": "HP Switch Log",
+      "category": "Network Device",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic syslog fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated HP/Aruba switching parser, tests or fixture."
+    },
+    {
+      "id": 130,
+      "name": "Juniper Log",
+      "category": "Network Device",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "RT_FLOW path handles Juniper SRX flow logs only",
+      "parser_module": "cluestream/linefmt.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "Only Juniper SRX RT_FLOW session logs have a dedicated parser (with named test). Generic Juniper router/syslog logs are not mapped and have no fixture under this name."
+    },
+    {
+      "id": 131,
+      "name": "MikroTik Log",
+      "category": "Network Device",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "generic syslog fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated MikroTik parser, tests or fixture."
+    },
+    {
+      "id": 132,
+      "name": "DHCP Log",
+      "category": "Network Device",
+      "extensions": [
+        ".log",
+        ".txt",
+        ".syslog"
+      ],
+      "detection_method": "generic syslog/KV fallback",
+      "parser_module": "cluestream/ingestion.py (heuristic)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated DHCP lease/ack parser, tests or fixture."
+    },
+    {
+      "id": 133,
+      "name": "NetFlow",
+      "category": "Flow",
+      "extensions": [
+        ".netflow",
+        ".log",
+        ".json"
+      ],
+      "detection_method": "none (flow records are not log text)",
+      "parser_module": "none",
+      "support_level": 1,
+      "dependencies": [
+        "external exporter/converter to text or JSON required"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No NetFlow collector or decoder in LogParser. NetFlow v5/v9 records are binary UDP exports; an external exporter must convert them to text/JSON first. No fixture."
+    },
+    {
+      "id": 134,
+      "name": "IPFIX",
+      "category": "Flow",
+      "extensions": [
+        ".ipfix",
+        ".bin"
+      ],
+      "detection_method": "none (binary flow records)",
+      "parser_module": "none",
+      "support_level": 0,
+      "dependencies": [
+        "external IPFIX collector/exporter required"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No IPFIX support; binary template-based records are not read. Requires an external collector exporting text/JSON. No fixture."
+    },
+    {
+      "id": 135,
+      "name": "sFlow",
+      "category": "Flow",
+      "extensions": [
+        ".sflow",
+        ".bin"
+      ],
+      "detection_method": "none (binary datagrams)",
+      "parser_module": "none",
+      "support_level": 0,
+      "dependencies": [
+        "external sFlow collector/exporter required"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No sFlow support; binary sample datagrams are not read. Requires external conversion. No fixture."
+    },
+    {
+      "id": 136,
+      "name": "Packet Capture Metadata Log",
+      "category": "Emerging",
+      "extensions": [
+        ".pcap",
+        ".pcapng",
+        ".json",
+        ".log"
+      ],
+      "detection_method": "none",
+      "parser_module": "none",
+      "support_level": 0,
+      "dependencies": [
+        "external packet analyzer (tshark/Zeek) required"
+      ],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No packet-capture or PCAP metadata parsing; binary captures are outside the text ingestion pipeline. No fixture."
+    },
+    {
+      "id": 137,
+      "name": "Honeypot Log",
+      "category": "Emerging",
+      "extensions": [
+        ".log",
+        ".json",
+        ".txt"
+      ],
+      "detection_method": "generic text/JSON fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated honeypot (e.g. Cowrie/Dionaea) parser, tests or fixture."
+    },
+    {
+      "id": 138,
+      "name": "WAF Log",
+      "category": "Emerging",
+      "extensions": [
+        ".json",
+        ".log",
+        ".cef"
+      ],
+      "detection_method": "JSON with webaclId handled by _m_aws_waf; CEF WAF via CEF path",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/aws-waf/benign/aws_waf_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Only AWS WAF (and CEF-shaped WAF exports) are mapped with a real fixture; no generic WAF schema or named unit test. Other WAF vendors fall to generic JSON."
+    },
+    {
+      "id": 139,
+      "name": "EDR Log",
+      "category": "Emerging",
+      "extensions": [
+        ".json",
+        ".log"
+      ],
+      "detection_method": "CrowdStrike/Carbon Black/Defender/SentinelOne JSON matchers",
+      "parser_module": "cluestream/structured.py via cluestream/ingestion.py (dedicated)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "samples/test_logs/security-log-samples/samples/crowdstrike/benign/crowdstrike_normal.json",
+      "test_status": "fixture available",
+      "limitations": "Umbrella category for the four dedicated EDR JSON mappers with corpus fixtures; no single 'EDR Log' format or dedicated test."
+    },
+    {
+      "id": 140,
+      "name": "XDR Log",
+      "category": "Emerging",
+      "extensions": [
+        ".json",
+        ".log"
+      ],
+      "detection_method": "generic JSON fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated XDR correlation-product parser, tests or fixture; only constituent EDR/network mappers apply."
+    },
+    {
+      "id": 141,
+      "name": "DLP Log",
+      "category": "Emerging",
+      "extensions": [
+        ".log",
+        ".json",
+        ".jsonl"
+      ],
+      "detection_method": "generic JSON/text fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 2,
+      "dependencies": [],
+      "test_fixture": "(external dataset not bundled)/SOC-Log-Analysis-Datasets/Email_and_DLP/dlp_events.log.zip",
+      "test_status": "fixture available",
+      "limitations": "A large labeled SOC DLP fixture exists and is ingested generically, but there is no DLP-specific field mapper (policy/rule/severity/action) or named test."
+    },
+    {
+      "id": 142,
+      "name": "CASB Log",
+      "category": "Emerging",
+      "extensions": [
+        ".json",
+        ".log"
+      ],
+      "detection_method": "generic JSON fallback",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated CASB parser, tests or fixture."
+    },
+    {
+      "id": 143,
+      "name": "UEBA Log",
+      "category": "Emerging",
+      "extensions": [
+        ".json",
+        ".log"
+      ],
+      "detection_method": "generic JSON fallback; behavioral detections are separate",
+      "parser_module": "cluestream/ingestion.py (generic JSON/CSV/KV fallback)",
+      "support_level": 1,
+      "dependencies": [],
+      "test_fixture": "",
+      "test_status": "not tested",
+      "limitations": "No dedicated UEBA-score/risk-event parser, tests or fixture. cluestream/detections/behavioral.py computes its own behavioral alerts but does not ingest UEBA vendor output."
+    },
+    {
+      "id": 144,
+      "name": "SOC multiline IDS/IPS EVENT block",
+      "category": "IDS/IPS",
+      "extensions": [
+        ".log",
+        ".txt"
+      ],
+      "detection_method": "line starting '[YYYY-MM-DD HH:MM:SS.ffffff] EVENT #N', bounded by full-width '═' separator rules",
+      "parser_module": "cluestream/ingestion.py (dedicated _parse_event_block, called from _process_stream)",
+      "support_level": 4,
+      "dependencies": [],
+      "test_fixture": "tests/fixtures/ids_ips_multiline_block.log (verbatim 291-line slice of the real SOC ids_ips_alerts.log)",
+      "test_status": "tested",
+      "limitations": "The custom multi-line block is not a declared vendor log standard; the accumulator is keyed to the observed '[timestamp] EVENT #N' header and '═' separators. One block yields one ids_alert event; all detail lines are preserved in raw and extra.block_fields. Numeric severity is an evidence-preserving alias of the recorded label. 8 named regression tests in tests/test_ids_multiline_event_block.py plus a 50,000-line real-file slice check. Not level 5 because the named test/fixture live outside the registry's prescribed test_formats.py / samples/test_logs paths."
+    }
+  ]
+}

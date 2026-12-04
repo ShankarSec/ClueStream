@@ -1,0 +1,28 @@
+title: InstallUtil Or RegAsm Proxy Execution
+id: 1c375afc-94c1-5c14-9ae5-36447842000b
+status: experimental
+description: InstallUtil/RegAsm/RegSvcs load attacker assemblies from user-writable paths.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - installutil
+    - regasm
+    - regsvcs
+  sel_path:
+    CommandLine|contains:
+    - \Temp\
+    - \AppData\
+    - \Users\Public\
+    - \ProgramData\
+  condition: selection and sel_path
+falsepositives:
+- Developer machines
+level: medium
+tags:
+- attack.defense_evasion
+- attack.t1218

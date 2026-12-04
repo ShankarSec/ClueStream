@@ -1,0 +1,23 @@
+title: Executable Permission Set On File In Temporary Directory
+id: 3c44de26-0ab0-5313-8643-63764ff86fe4
+status: experimental
+description: Making a file in /tmp or /dev/shm executable is a typical step after dropping a payload.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+    - chmod +x /tmp/
+    - chmod +x /dev/shm/
+    - chmod 777 /tmp/
+    - chmod 755 /dev/shm/
+  condition: selection
+falsepositives:
+- Build systems
+level: medium
+tags:
+- attack.execution
+- attack.t1222

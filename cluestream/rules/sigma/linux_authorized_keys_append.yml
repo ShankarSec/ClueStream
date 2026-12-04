@@ -1,0 +1,29 @@
+title: SSH Authorized Keys Modified
+id: f945c45b-0837-511e-a3de-26dc74e15574
+status: experimental
+description: Adding a public key to authorized_keys gives silent persistent SSH access.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_main:
+    CommandLine|contains:
+    - '>> ~/.ssh/authorized_keys'
+    - '>> /root/.ssh/authorized_keys'
+    - authorized_keys
+  selection_extra:
+    CommandLine|contains:
+    - echo
+    - cat
+    - tee
+    - ssh-rsa
+    - ssh-ed25519
+  condition: selection_main and selection_extra
+falsepositives:
+- Provisioning tools
+level: high
+tags:
+- attack.persistence
+- attack.t1098

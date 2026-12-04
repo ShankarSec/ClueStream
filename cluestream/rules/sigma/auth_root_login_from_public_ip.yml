@@ -1,0 +1,20 @@
+title: Successful SSH Login As Root
+id: 685fcae5-a17b-5277-8022-158179e6c26d
+status: experimental
+description: Direct root logins over SSH bypass individual accountability and should be rare.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: authentication
+detection:
+  selection:
+    event_type: authentication_success
+    username: root
+    service: ssh
+  condition: selection
+falsepositives:
+- Legacy automation
+level: medium
+tags:
+- attack.initial_access
+- attack.t1078

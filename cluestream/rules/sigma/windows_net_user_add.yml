@@ -1,0 +1,22 @@
+title: Local User Added With net user
+id: 17921948-4dcb-5b22-9986-115869ee1ca4
+status: experimental
+description: Creating a local account from the command line is a common persistence step.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - net
+    - user
+    - /add
+  condition: selection
+falsepositives:
+- Provisioning scripts
+level: high
+tags:
+- attack.persistence
+- attack.t1136

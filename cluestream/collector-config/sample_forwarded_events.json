@@ -1,0 +1,39 @@
+[
+  {
+    "@timestamp": "2026-01-15T00:01:02Z",
+    "_cs_service": "linux-auth",
+    "source": "web-01",
+    "message": "Jan 15 00:01:02 web-01 sshd[1234]: Failed password for root from 203.0.113.45 port 51234 ssh2"
+  },
+  {
+    "@timestamp": "2026-01-15T00:02:10Z",
+    "EventID": 1,
+    "Image": "C:\\Windows\\System32\\cmd.exe",
+    "CommandLine": "cmd.exe /c whoami /priv",
+    "ParentImage": "C:\\Windows\\System32\\powershell.exe",
+    "Computer": "WIN-DC-01",
+    "source_ip": "10.0.0.25",
+    "username": "svc_backup",
+    "_cs_service": "sysmon",
+    "_cs_forwarder": "winlogbeat"
+  },
+  {
+    "eventVersion": "1.08",
+    "eventSource": "signin.amazonaws.com",
+    "eventName": "ConsoleLogin",
+    "awsRegion": "us-east-1",
+    "sourceIPAddress": "198.51.100.77",
+    "userIdentity": {"userName": "root", "principalId": "123456789012"},
+    "responseElements": {"ConsoleLogin": "Failure"},
+    "@timestamp": "2026-01-15T00:03:00Z"
+  },
+  {
+    "@timestamp": "2026-01-15T00:04:11Z",
+    "EventID": 4625,
+    "Computer": "WIN-DC-01",
+    "source_ip": "203.0.113.45",
+    "username": "administrator",
+    "message": "An account failed to log on. EventID=4625 Security ID: NULL SID Account Name: administrator Workstation Name: WIN-DC-01",
+    "_cs_service": "windows"
+  }
+]

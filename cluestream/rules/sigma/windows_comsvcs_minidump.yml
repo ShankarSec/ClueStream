@@ -1,0 +1,21 @@
+title: Process Memory Dump Through comsvcs.dll
+id: 706dcadd-4b52-5521-9a6a-7e6c26adf16f
+status: experimental
+description: rundll32 comsvcs.dll MiniDump is a well-known way to dump LSASS memory using only built-in binaries.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - comsvcs
+    - minidump
+  condition: selection
+falsepositives:
+- None expected
+level: critical
+tags:
+- attack.credential_access
+- attack.t1003

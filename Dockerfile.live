@@ -1,0 +1,61 @@
+# =============================================================================
+# CLUESTREAM — Live-mode Docker image
+#
+# Build:  docker build -t cluestream:live -f Dockerfile.live .
+# Run:    docker run --rm -p 127.0.0.1:8080:8080 -p 127.0.0.1:8765:8765 \
+#           -v cluestream-state:/app/cluestream_web_state cluestream:live
+#
+# The live API/dashboard use the same runtime dependencies as offline mode.
+# The API accepts submitted event batches; continuous source orchestration
+# is not enabled by the live CLI in this release.
+# =============================================================================
+
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+
+# Install build dependencies
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+
+# Copy project source
+COPY . .
+
+# Install CLUESTREAM runtime dependencies (live API uses the same package)
+RUN pip install --no-cache-dir .
+
+FROM python:3.11-slim AS runtime
+
+WORKDIR /app
+
+# Create non-root user for security
+RUN groupadd -r cluestream && useradd -r -g cluestream -s /bin/false cluestream
+
+# Copy installed packages from builder
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin/cluestream /usr/local/bin/cluestream
+
+# Copy application source (for reports, rules, data)
+COPY --from=builder /build /app
+
+# Create directories for reports, state, and live database
+RUN mkdir -p /reports /app/cluestream_web_state && \
+    chown -R cluestream:cluestream /reports /app/cluestream_web_state
+
+USER cluestream
+
+ENV CLUESTREAM_MODE=live
+ENV CLUESTREAM_CONFIG=/app/config_live.yaml
+ENV CLUESTREAM_REPORTS_DIR=/reports
+
+EXPOSE 8080 8765
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD python3 -c "import cluestream; print('ok')" || exit 1
+
+ENTRYPOINT ["cluestream"]
+CMD ["live", "--host", "0.0.0.0", "--port", "8080"]
+
+LABEL org.opencontainers.image.title="ClueStream Live"
+LABEL org.opencontainers.image.description="ClueStream with live mode (REST API batch event analysis, persistent storage, MFA)"
+LABEL org.opencontainers.image.vendor="ShankarSec"
+LABEL org.opencontainers.image.licenses="MIT"

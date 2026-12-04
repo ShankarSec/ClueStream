@@ -1,0 +1,23 @@
+title: GuardDuty Detector Deleted Or Disabled
+id: 381963cb-9528-57da-a6f9-8a5c9f2af471
+status: experimental
+description: Disabling GuardDuty removes a threat-detection control.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event:
+    - DeleteDetector
+    - DisassociateFromMasterAccount
+    - StopMonitoringMembers
+    - UpdateDetector
+  condition: selection
+falsepositives:
+- Account decommissioning
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1562.001

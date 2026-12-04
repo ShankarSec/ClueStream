@@ -1,0 +1,23 @@
+title: Windows Firewall Turned Off
+id: 807a0480-5e14-5e44-95de-7faaca5b62cb
+status: experimental
+description: Disabling the host firewall exposes services and often precedes lateral movement.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - netsh
+    - advfirewall
+    - state
+    - 'off'
+  condition: selection
+falsepositives:
+- Troubleshooting
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1562

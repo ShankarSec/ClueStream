@@ -1,0 +1,8 @@
+2026-11-04 08:00:00 sshd Failed password for admin from 198.51.100.23 port 50221
+2026-11-04 08:00:30 sshd Failed password for admin from 198.51.100.23 port 50221
+2026-11-04 08:01:00 sshd Failed password for root from 198.51.100.23 port 50221
+2026-11-04 08:01:30 sshd Failed password for admin from 198.51.100.23 port 50221
+2026-11-04 08:02:00 sshd Failed password for admin from 198.51.100.23 port 50221
+2026-11-04 08:03:00 sshd Accepted password for admin from 198.51.100.23 port 50221
+2026-11-04 08:04:00 service=apache request="/index.php?id=1 UNION SELECT password" src=203.0.113.44 status=500
+2026-11-04 08:05:00 service=apache request="/download?file=../../etc/passwd" src=203.0.113.44 status=404

@@ -1,0 +1,23 @@
+title: AWS Network Logging Or Config Recorder Disabled
+id: 99c2e841-ab08-5936-894a-11b7fd936835
+status: experimental
+description: DeleteFlowLogs / StopConfigurationRecorder blind network and configuration auditing.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event:
+    - DeleteFlowLogs
+    - StopConfigurationRecorder
+    - DeleteConfigurationRecorder
+    - DeleteDeliveryChannel
+  condition: selection
+falsepositives:
+- Account decommissioning
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1562.008

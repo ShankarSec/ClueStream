@@ -1,0 +1,29 @@
+title: Cron Job Added From Command Line
+id: 161f0485-227f-5cde-bc7b-dd90b8ab63c3
+status: experimental
+description: A cron entry that downloads or launches something from /tmp is a common Linux persistence method.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection_main:
+    CommandLine|contains:
+    - crontab -
+    - /etc/cron.d/
+    - /etc/crontab
+  selection_extra:
+    CommandLine|contains:
+    - curl
+    - wget
+    - bash -c
+    - 'nc '
+    - /tmp/
+  condition: selection_main and selection_extra
+falsepositives:
+- Configuration management
+level: medium
+tags:
+- attack.persistence
+- attack.t1053

@@ -1,0 +1,22 @@
+title: CloudTrail Logging Stopped Or Trail Deleted
+id: f0e74b0c-9eac-5da9-ad85-05e9e435ee32
+status: experimental
+description: Stopping or deleting a trail blinds audit logging and is a typical defense-evasion step.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event:
+    - StopLogging
+    - DeleteTrail
+    - UpdateTrail
+  condition: selection
+falsepositives:
+- Planned logging reconfiguration
+level: critical
+tags:
+- attack.defense_evasion
+- attack.t1562.008

@@ -1,0 +1,26 @@
+title: Mimikatz Command Line Indicators
+id: 22d94695-8db3-50f1-841b-209002bfe14a
+status: experimental
+description: Module::command strings that are unique to Mimikatz.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - 'sekurlsa::'
+    - 'lsadump::'
+    - kerberos::ptt
+    - privilege::debug
+    - crypto::capi
+    - token::elevate
+    - 'dpapi::'
+  condition: selection
+falsepositives:
+- Authorised red-team tooling
+level: critical
+tags:
+- attack.credential_access
+- attack.t1003.001

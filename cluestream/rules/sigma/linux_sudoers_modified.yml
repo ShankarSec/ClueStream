@@ -1,0 +1,22 @@
+title: Sudoers File Modified From Command Line
+id: 3e61aa56-4976-597a-bf54-fc95c894db01
+status: experimental
+description: Appending to sudoers (especially NOPASSWD) grants passwordless root.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+    - '>> /etc/sudoers'
+    - NOPASSWD:ALL
+    - tee -a /etc/sudoers
+  condition: selection
+falsepositives:
+- Provisioning scripts
+level: high
+tags:
+- attack.privilege_escalation
+- attack.t1548

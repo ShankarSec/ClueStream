@@ -1,0 +1,28 @@
+title: Msiexec Installing Remote Package
+id: c9d9a7a4-d953-5240-8b58-a3a9a86fdcb7
+status: experimental
+description: msiexec /i with a URL downloads and runs an installer from the internet.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - msiexec
+  sel_url:
+    CommandLine|contains:
+    - http://
+    - https://
+  sel_quiet:
+    CommandLine|contains:
+    - /q
+    - -q
+  condition: selection and sel_url and sel_quiet
+falsepositives:
+- Software deployment tools
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1218

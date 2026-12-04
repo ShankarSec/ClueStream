@@ -1,0 +1,24 @@
+title: Kerberos Service Ticket Requested With RC4
+id: 3eeba44a-48f2-53d6-8dd1-7ce02e0e21f4
+status: experimental
+description: Event 4769 with encryption type 0x17 for a non-machine service is the Kerberoasting signature.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+  filter:
+    ServiceName|endswith:
+    - $
+    - krbtgt
+  condition: selection and not filter
+falsepositives:
+- Legacy apps still using RC4
+level: medium
+tags:
+- attack.credential_access
+- attack.t1558.003

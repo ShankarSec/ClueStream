@@ -1,0 +1,138 @@
+# =============================================================================
+# CLUESTREAM — Offline configuration
+#
+# Use with: CLUESTREAM_CONFIG=config_offline.yaml cluestream analyze <target>
+#           CLUESTREAM_CONFIG=config_offline.yaml cluestream web
+#
+# This configuration runs in pure offline mode with zero network dependency.
+# No REST API, no streaming ingestion, no persistent storage beyond local files.
+# =============================================================================
+
+# --- Operation mode ---------------------------------------------------------
+mode:
+  name: offline          # offline | live | hybrid (offline = zero network)
+  live_bind_host: "127.0.0.1"
+  live_bind_port: 8080
+  live_cors_origins: []
+  live_rate_limit_requests: 100
+  live_rate_limit_window: 60
+  live_storage_backend: sqlite
+  live_storage_path: "./cluestream_live.db"
+
+# --- Ingestion limits -------------------------------------------------------
+default_year: "auto"
+max_line_length: 8192          # characters; longer lines truncated
+max_events: 1000000            # events analysed per run (~2 KB RAM each)
+max_decompressed_mb: 256       # per-file decompression bomb guard
+
+# --- Detection thresholds ---------------------------------------------------
+detection:
+  window_minutes: 10
+  ssh_bruteforce:
+    threshold: 4
+    window_minutes: 10
+  http_bruteforce:
+    threshold: 10
+    window_minutes: 10
+  web_recon:
+    threshold: 10
+    window_minutes: 10
+  port_scan:
+    threshold: 10
+    window_minutes: 2
+  dns_tunneling:
+    threshold: 8
+    window_minutes: 1
+
+# --- Deduplication & correlation -------------------------------------------
+dedup:
+  window_minutes: 5
+correlation:
+  window_minutes: 60
+
+# --- Sigma rules ------------------------------------------------------------
+sigma:
+  enabled: true
+  include_bundled: true
+  rules: []
+  max_evidence: 25
+
+# --- Processing resource budgets -------------------------------------------
+processing:
+  mode: auto
+  spill_threshold_events: 200000
+  batch_size: 5000
+  max_spool_mb: 0
+  spool_dir: ""
+  max_decompressed_total_mb: 0
+  max_runtime_seconds: 0
+  max_memory_mb: 0
+
+# --- Report redaction (opt-in) ---------------------------------------------
+report:
+  redact_sensitive: false
+
+# --- Investigation mode ----------------------------------------------------
+investigation:
+  mode: legacy
+  include_enrichments: false
+  max_identity_index_entries: 10000
+  max_identity_spool_mb: 256
+  max_identity_rows: 1000000
+  identity_batch_size: 5000
+  debug_identity_lifecycle: false
+
+# --- Suppression allowlists ------------------------------------------------
+suppression:
+  source_ips: []
+  usernames: []
+  hostnames: []
+  alert_types: []
+  rules: []
+  allow_critical: false
+
+# --- Triage ----------------------------------------------------------------
+triage:
+  critical_hosts: []
+  critical_users: []
+
+# --- Live log collection ----------------------------------------------------
+# Intentionally disabled. Offline mode never imports or starts network code.
+collectors:
+  enabled: false
+  durable_buffer:
+    enabled: false
+    max_size: 10000
+    spill_threshold_events: 5000
+    max_spool_mb: 256
+    spool_dir: ""
+  http:
+    enabled: false
+    host: "127.0.0.1"
+    port: 9000
+    token_file: ""
+    rate_limit_requests: 1000
+    rate_limit_window: 60
+  syslog:
+    enabled: false
+    host: "127.0.0.1"
+    port: 5140
+    protocol: "udp"
+    max_message_size: 65535
+  file_watcher:
+    enabled: false
+    directory: ""
+    poll_interval: 5.0
+    max_file_mb: 64
+    max_events_per_file: 10000
+    file_patterns: [".log", ".txt", ".json", ".jsonl", ".csv", ".xml", ".gz", ".zip"]
+
+# --- Storage retention (Phase 5) ---------------------------------------------
+# Offline mode does not use the live database; values are documentation only.
+storage:
+  retention:
+    normal_events_hours: 0
+    alert_evidence_hours: 0
+    max_events_per_alert: 25
+    vault_key_file: ""
+    purge_interval_sec: 3600

@@ -1,0 +1,21 @@
+title: BITSAdmin Download
+id: 47bd495e-9894-5004-815c-7e63ed3782d5
+status: experimental
+description: bitsadmin /transfer downloads files using a trusted Windows service.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - bitsadmin
+    - /transfer
+  condition: selection
+falsepositives:
+- Update scripts
+level: medium
+tags:
+- attack.command_and_control
+- attack.t1105

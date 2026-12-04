@@ -1,0 +1,23 @@
+title: S3 Bucket ACL Or Policy Changed
+id: bac06b44-da8b-5787-874e-da97c70bae51
+status: experimental
+description: Changes to bucket ACLs, policies or public-access blocks can expose data; review whether the bucket became public.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event:
+    - PutBucketAcl
+    - PutBucketPolicy
+    - DeleteBucketPublicAccessBlock
+    - PutBucketPublicAccessBlock
+  condition: selection
+falsepositives:
+- Planned data sharing
+level: medium
+tags:
+- attack.exfiltration
+- attack.t1537

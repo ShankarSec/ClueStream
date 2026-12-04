@@ -1,0 +1,24 @@
+title: Cipher Used To Wipe Free Space
+id: 697375c7-fbb7-5e0a-bb5d-d60f576f53a6
+status: experimental
+description: cipher /w overwrites deleted data; ransomware and wipers use it to defeat recovery.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - cipher
+  sel_w:
+    CommandLine|contains:
+    - '/w:'
+    - '/w '
+  condition: selection and sel_w
+falsepositives:
+- Secure disposal
+level: medium
+tags:
+- attack.impact
+- attack.t1485

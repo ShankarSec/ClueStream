@@ -1,0 +1,21 @@
+title: AWS Console Password Set For An IAM User
+id: c51b0b95-b0dc-59af-a4ee-61cb292a370d
+status: experimental
+description: CreateLoginProfile / UpdateLoginProfile gives an access-key-only identity console access (persistence).
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    event:
+    - CreateLoginProfile
+    - UpdateLoginProfile
+  condition: selection
+falsepositives:
+- Onboarding
+level: medium
+tags:
+- attack.persistence
+- attack.t1098

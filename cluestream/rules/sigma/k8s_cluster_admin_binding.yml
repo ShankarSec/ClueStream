@@ -1,0 +1,20 @@
+title: Cluster-Admin ClusterRoleBinding Created
+id: c7006605-fb7c-5050-bdfe-21b3a2b84aa3
+status: experimental
+description: Binding cluster-admin to a new subject is a privilege-escalation and persistence step.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  product: kubernetes
+detection:
+  selection:
+    audit_action: create:clusterrolebindings
+    object|contains: cluster-admin
+  condition: selection
+falsepositives:
+- Cluster bootstrap
+level: critical
+tags:
+- attack.privilege_escalation
+- attack.persistence
+- attack.t1098

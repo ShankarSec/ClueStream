@@ -1,0 +1,25 @@
+title: Directory Replication Rights Used (DCSync)
+id: 0a03e5c9-6a37-51e7-ab70-5a01cc2136db
+status: experimental
+description: Event 4662 for the DS-Replication GUIDs from a non-DC account copies password hashes.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+    - 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2
+    - 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+    - 89e95b76-444d-4c62-991a-0facbeda640c
+  filter:
+    SubjectUserName|endswith: $
+  condition: selection and not filter
+falsepositives:
+- Azure AD Connect sync accounts
+level: critical
+tags:
+- attack.credential_access
+- attack.t1003.006

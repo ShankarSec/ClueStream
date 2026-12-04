@@ -1,0 +1,24 @@
+title: PowerShell Invoke-Expression On Decoded Base64
+id: f700f758-3576-55e8-99e1-15df034a188a
+status: experimental
+description: IEX over FromBase64String hides the real script from the command line.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel_exec:
+    CommandLine|contains:
+    - Invoke-Expression
+    - 'iex '
+  sel_dec:
+    CommandLine|contains:
+    - FromBase64String
+  condition: sel_exec and sel_dec
+falsepositives:
+- Installers that self-extract
+level: high
+tags:
+- attack.execution
+- attack.t1059.001

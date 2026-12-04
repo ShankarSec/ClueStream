@@ -1,0 +1,17 @@
+title: Windows Event Log Cleared With wevtutil
+id: 9b1c3d42-6e8a-4f07-8c26-3b9d1e0f5c06
+status: stable
+description: wevtutil cl clears an event log, commonly done to hide activity.
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'wevtutil'
+      - ' cl '
+  condition: selection
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1070.001

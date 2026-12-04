@@ -1,0 +1,26 @@
+title: Remote Access To Administrative Share
+id: 08067cc2-3451-58a5-bdcf-22df8b6baf9d
+status: experimental
+description: Event 5145 for ADMIN$/C$ with write access is how PsExec-style tools copy payloads.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5145
+    ShareName|endswith:
+    - \ADMIN$
+    - \C$
+  sel_w:
+    AccessMask|contains:
+    - '0x2'
+    - '0x6'
+  condition: selection and sel_w
+falsepositives:
+- Software deployment
+level: medium
+tags:
+- attack.lateral_movement
+- attack.t1021.002

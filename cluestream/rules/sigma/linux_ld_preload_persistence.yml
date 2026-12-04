@@ -1,0 +1,23 @@
+title: LD_PRELOAD Library Persistence
+id: 76d7122c-63d5-55ce-98d0-ccfa3fdec27f
+status: experimental
+description: Writing /etc/ld.so.preload or exporting LD_PRELOAD from a temp path loads attacker code in every process.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+    - /etc/ld.so.preload
+    - LD_PRELOAD=/tmp
+    - LD_PRELOAD=/dev/shm
+  condition: selection
+falsepositives:
+- Debug tooling
+level: high
+tags:
+- attack.persistence
+- attack.defense_evasion
+- attack.t1574.006

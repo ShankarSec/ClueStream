@@ -1,0 +1,28 @@
+title: Service Created With sc.exe Pointing To Unusual Path
+id: 5c905a43-3b9a-5b8a-a032-09256ccee0a4
+status: experimental
+description: A new service whose binary lives in a user-writable path or launches a shell is a persistence/escalation technique.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - sc
+    - create
+    - binpath
+    CommandLine|contains:
+    - \temp\
+    - \appdata\
+    - \users\public\
+    - cmd /c
+    - powershell
+  condition: selection
+falsepositives:
+- Software installers
+level: medium
+tags:
+- attack.persistence
+- attack.t1543

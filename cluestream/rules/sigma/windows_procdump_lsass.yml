@@ -1,0 +1,23 @@
+title: LSASS Memory Dump With Procdump
+id: e9ff1a11-f389-583d-959f-d45168c1226a
+status: experimental
+description: procdump / Task Manager style dumps of lsass.exe harvest credentials.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel_a:
+    CommandLine|contains:
+    - procdump
+  sel_b:
+    CommandLine|contains:
+    - lsass
+  condition: sel_a and sel_b
+falsepositives:
+- Crash analysis by admins
+level: critical
+tags:
+- attack.credential_access
+- attack.t1003.001

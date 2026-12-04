@@ -1,0 +1,22 @@
+title: Windows Defender Real-Time Protection Disabled
+id: 5c5f2d15-1885-50f6-9e37-a9240b512c2a
+status: experimental
+description: Turning off Defender real-time scanning is a common first step before running malware.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - DisableRealtimeMonitoring $true
+    - DisableRealtimeMonitoring 1
+    - DisableIOAVProtection $true
+  condition: selection
+falsepositives:
+- Lab or build systems
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1562

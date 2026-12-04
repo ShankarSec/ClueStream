@@ -1,0 +1,29 @@
+title: Privileged Container With Host Filesystem Mount
+id: 6f5d086b-50f0-5a3c-a2b6-3170a4dcae53
+status: experimental
+description: docker run --privileged or -v /:/host gives container-escape primitives.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel_a:
+    CommandLine|contains:
+    - docker run
+    - podman run
+    - nerdctl run
+  sel_b:
+    CommandLine|contains:
+    - --privileged
+    - -v /:/
+    - --pid=host
+    - --net=host -v
+    - docker.sock
+  condition: sel_a and sel_b
+falsepositives:
+- Node debugging
+level: high
+tags:
+- attack.privilege_escalation
+- attack.t1611

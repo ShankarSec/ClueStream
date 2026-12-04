@@ -1,0 +1,23 @@
+title: Mshta Executing Remote Script
+id: b8fb151f-9df2-5bf9-8613-f897543ebd8f
+status: experimental
+description: mshta.exe was launched with a remote URL or inline script, a common way to run attacker code through a signed binary.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - mshta http
+    - mshta.exe http
+    - 'mshta vbscript:'
+    - 'mshta javascript:'
+  condition: selection
+falsepositives:
+- Legacy intranet HTA applications
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1218

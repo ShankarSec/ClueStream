@@ -1,0 +1,22 @@
+title: Boot Recovery Disabled With bcdedit
+id: e4e45a2b-4f03-58ab-84c5-3b29ff90b28f
+status: experimental
+description: Disabling Windows recovery is commonly done before encrypting a system.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - bcdedit
+    - recoveryenabled
+    - 'no'
+  condition: selection
+falsepositives:
+- Rare
+level: high
+tags:
+- attack.impact
+- attack.t1490

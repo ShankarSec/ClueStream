@@ -1,0 +1,25 @@
+title: BloodHound / SharpHound Collection
+id: 43e1c84d-5cc9-5689-aaab-a4b4fe86c40c
+status: experimental
+description: SharpHound and bloodhound-python enumerate AD relationships for attack-path analysis.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - sharphound
+    - bloodhound
+    - -CollectionMethod
+    - Invoke-BloodHound
+    - --collectionmethod
+  condition: selection
+falsepositives:
+- Authorised AD assessments
+level: high
+tags:
+- attack.discovery
+- attack.t1087.002
+- attack.t1069.002

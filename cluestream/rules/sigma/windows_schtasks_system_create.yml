@@ -1,0 +1,23 @@
+title: Scheduled Task Created To Run As SYSTEM
+id: c3d67fbd-1d18-5bc1-82e0-037d89e67f46
+status: experimental
+description: A scheduled task created to run as SYSTEM gives persistence with the highest privileges.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - schtasks
+    - /create
+    - /ru
+    - system
+  condition: selection
+falsepositives:
+- Software deployment tools
+level: medium
+tags:
+- attack.persistence
+- attack.t1053

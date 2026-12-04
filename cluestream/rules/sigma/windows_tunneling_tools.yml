@@ -1,0 +1,27 @@
+title: Tunnelling Or Reverse-Proxy Tool Execution
+id: 034f7972-0f7a-5838-adc0-8fdb3249fd93
+status: experimental
+description: ngrok, chisel, frp, plink -R and socat expose internal services.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - ngrok tcp
+    - ngrok http
+    - chisel* client
+    - chisel* server
+    - frpc
+    - plink -R
+    - plink.exe -R
+    - socat tcp
+  condition: selection
+falsepositives:
+- Developer use of ngrok
+level: high
+tags:
+- attack.command_and_control
+- attack.t1090

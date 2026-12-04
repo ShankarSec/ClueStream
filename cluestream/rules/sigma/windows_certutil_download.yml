@@ -1,0 +1,17 @@
+title: Certutil Used To Download A File
+id: 5e7f9a21-4c6b-4d83-9b15-2a8c0d1e4b05
+status: stable
+description: certutil with -urlcache fetches remote content, a living-off-the-land download technique.
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+      - 'certutil'
+      - 'urlcache'
+  condition: selection
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1105

@@ -1,0 +1,22 @@
+title: PHP Stream Wrapper In Request
+id: 38345b17-b206-5c5d-b5e4-b5753201b8ea
+status: experimental
+description: PHP wrappers in parameters are used for local-file-inclusion and code execution.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: webserver
+detection:
+  selection:
+    request|contains:
+    - php://filter
+    - php://input
+    - expect://
+    - data://text/plain;base64
+  condition: selection
+falsepositives:
+- Rare
+level: high
+tags:
+- attack.initial_access
+- attack.t1190

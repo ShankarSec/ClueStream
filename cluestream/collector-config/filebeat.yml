@@ -1,0 +1,54 @@
+# Filebeat -> Logstash -> CLUESTREAM
+# Enable only the inputs present on your Linux host.
+
+filebeat.inputs:
+  - type: filestream
+    id: linux-auth
+    enabled: true
+    paths:
+      - /var/log/auth.log
+      - /var/log/secure
+    fields:
+      _cs_service: "linux-auth"
+
+  - type: filestream
+    id: linux-syslog
+    enabled: true
+    paths:
+      - /var/log/syslog
+      - /var/log/messages
+    fields:
+      _cs_service: "linux-syslog"
+
+  - type: filestream
+    id: auditd
+    enabled: false
+    paths:
+      - /var/log/audit/audit.log
+    fields:
+      _cs_service: "linux-auditd"
+
+  - type: journald
+    id: linux-journald
+    enabled: false
+
+processors:
+  - rename:
+      fields:
+        - from: "source.ip"
+          to: "source_ip"
+        - from: "user.name"
+          to: "username"
+        - from: "host.name"
+          to: "hostname"
+      ignore_missing: true
+      fail_on_error: false
+  - add_fields:
+      target: ""
+      fields:
+        _cs_forwarder: "filebeat"
+
+output.logstash:
+  hosts: ["127.0.0.1:5044"]
+
+logging.level: warning

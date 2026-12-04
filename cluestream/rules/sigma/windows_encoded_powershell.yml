@@ -1,0 +1,20 @@
+title: PowerShell Launched With Encoded Command
+id: 8a4b6c10-2e3d-4f58-a6b7-1c9d0e5f3a04
+status: stable
+description: PowerShell started with -EncodedCommand or decoding base64 inline, frequently used to hide payloads.
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - ' -enc '
+      - ' -encodedcommand '
+      - 'FromBase64String'
+  condition: selection
+falsepositives:
+  - Some management tools use encoded commands
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001

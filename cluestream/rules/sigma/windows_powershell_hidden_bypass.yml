@@ -1,0 +1,23 @@
+title: PowerShell Hidden Window With Execution Policy Bypass
+id: 5f8f97bb-e13c-5ac4-8bf0-400e75450283
+status: experimental
+description: Hidden PowerShell with policy bypass is frequently seen in malware launchers.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - powershell
+    - -w
+    - hidden
+    - bypass
+  condition: selection
+falsepositives:
+- Some admin tools
+level: medium
+tags:
+- attack.defense_evasion
+- attack.t1059.001

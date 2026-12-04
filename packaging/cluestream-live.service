@@ -1,0 +1,30 @@
+[Unit]
+Description=ClueStream Live Mode Server
+Documentation=https://github.com/ShankarSec/ClueStream
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=cluestream
+Group=cluestream
+WorkingDirectory=/opt/cluestream
+Environment=CLUESTREAM_MODE=live
+Environment=CLUESTREAM_CONFIG=/etc/cluestream/config_live.yaml
+ExecStart=/opt/cluestream/venv/bin/cluestream live --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=5
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/cluestream/reports /opt/cluestream/cluestream_web_state
+ProtectHome=true
+PrivateDevices=true
+# Memory limit
+MemoryMax=2G
+# CPU limit
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,22 @@
+title: Docker Socket Mounted Into Container
+id: 4ddd3290-d997-57ac-8e9a-9487bec9064a
+status: experimental
+description: /var/run/docker.sock inside a container is full control of the host daemon.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+    - -v /var/run/docker.sock
+    - --volume /var/run/docker.sock
+    - /var/run/docker.sock:/var/run/docker.sock
+  condition: selection
+falsepositives:
+- CI runners
+level: high
+tags:
+- attack.privilege_escalation
+- attack.t1611

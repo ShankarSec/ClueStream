@@ -1,0 +1,23 @@
+title: Known Attack-Tool User Agent
+id: 0b0f2c52-7d1b-4a39-8f14-5b2e6f3c1a02
+status: stable
+description: The HTTP user agent identifies a well-known scanner or exploitation tool.
+logsource:
+  category: webserver
+detection:
+  selection:
+    user_agent|contains:
+      - 'nikto'
+      - 'sqlmap'
+      - 'masscan'
+      - 'gobuster'
+      - 'dirbuster'
+      - 'wfuzz'
+      - 'nmap scripting engine'
+  condition: selection
+falsepositives:
+  - Authorised penetration tests
+level: medium
+tags:
+  - attack.reconnaissance
+  - attack.t1595

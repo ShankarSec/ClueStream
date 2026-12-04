@@ -1,0 +1,25 @@
+title: Systemd Service Unit Written From Shell
+id: 558d9f4f-5ed6-58f8-ae25-5b5d056bd65d
+status: experimental
+description: Redirecting into /etc/systemd/system creates a persistent service.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel_a:
+    CommandLine|contains:
+    - /etc/systemd/system/
+    - .service
+  sel_b:
+    CommandLine|contains:
+    - '>'
+    - 'tee '
+  condition: sel_a and sel_b
+falsepositives:
+- Config management
+level: medium
+tags:
+- attack.persistence
+- attack.t1543.002

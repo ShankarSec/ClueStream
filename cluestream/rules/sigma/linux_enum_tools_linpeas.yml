@@ -1,0 +1,24 @@
+title: Linux Privilege-Escalation Enumeration
+id: 8eed36d6-3b29-515c-bfdd-e24ebea74381
+status: experimental
+description: linpeas / linenum / find -perm -4000 are standard post-exploitation discovery.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+    - linpeas
+    - linenum
+    - find / -perm -4000
+    - find / -perm -u=s
+    - pspy
+  condition: selection
+falsepositives:
+- Audit scripts
+level: medium
+tags:
+- attack.discovery
+- attack.t1083

@@ -1,0 +1,22 @@
+title: Backup Catalog Or System State Deleted
+id: 52d60ea3-68e1-57fe-b3a0-637eb1f4018e
+status: experimental
+description: wbadmin delete catalog/systemstatebackup removes Windows backups.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - wbadmin delete catalog
+    - wbadmin delete systemstatebackup
+    - wbadmin delete backup
+  condition: selection
+falsepositives:
+- None known
+level: critical
+tags:
+- attack.impact
+- attack.t1490

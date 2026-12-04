@@ -1,0 +1,32 @@
+# Alternative to nginx: caddy reverse-proxy for CLUESTREAM.
+# Caddy manages Let's Encrypt certificates automatically.
+
+cluestream.example.com {
+    @collector path /logs/*
+    handle @collector {
+        # Restrict to your forwarder subnets.
+        @allowed remote_ip 10.0.0.0/8 192.168.0.0/16
+        handle @allowed {
+            rewrite /logs/* /api/v1/logs
+            reverse_proxy 127.0.0.1:9000
+        }
+        respond 403
+    }
+
+    @api path /api/v1/*
+    handle @api {
+        @allowed remote_ip 10.0.0.0/8
+        handle @allowed {
+            reverse_proxy /api/v1/* 127.0.0.1:8080
+        }
+        respond 403
+    }
+
+    handle {
+        @allowed remote_ip 10.0.0.0/8
+        handle @allowed {
+            reverse_proxy 127.0.0.1:8765
+        }
+        respond 403
+    }
+}

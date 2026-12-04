@@ -1,0 +1,26 @@
+title: LDAP Directory Enumeration Tools
+id: 3def1a16-b87c-5157-a56c-074e7f0917b7
+status: experimental
+description: adfind, dsquery, ldapsearch and PowerView-style cmdlets dump users, groups and trusts.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - adfind
+    - dsquery *
+    - ldapsearch
+    - Get-DomainUser
+    - Get-DomainComputer
+    - Get-ADComputer -Filter *
+    - (objectClass=*)
+  condition: selection
+falsepositives:
+- AD admin scripts
+level: medium
+tags:
+- attack.discovery
+- attack.t1087.002

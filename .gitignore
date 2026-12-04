@@ -1,0 +1,83 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual Environments
+.venv/
+venv/
+
+# Reports
+reports/
+
+# Tribunal
+tribunal/
+
+# Cleanup
+cleanup_review/
+
+# Generated Documents
+*.pdf
+*.docx
+*.xlsx
+
+# Archives
+*.zip
+*.7z
+
+# Logs (keep the bundled test corpus; ignore only generated/runtime logs)
+*.log
+!samples/**/*.log
+!tests/fixtures/**/*.log
+!tests/e2e_scenarios/**/*.log
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temp
+tmp/
+temp/
+__pycache__/
+*.pyc
+.venv/
+build/
+cluestream.egg-info/
+cluestream_web_state/
+dist/
+
+# Local secrets, credentials, certificates, and runtime databases
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+cluestream_web_state/
+
+# Generated release artifacts
+release/
+coverage.xml
+
+# Live collector credentials and runtime state (never upload)
+cluestream_collector.token
+*.token
+cluestream_vault.key
+cluestream_live.db*
+cluestream_web_state/
+reports/

@@ -1,0 +1,26 @@
+title: Administrative Share Mapped With net use
+id: 37bf9fb8-da21-5b3c-80e1-1e83ba80a9af
+status: experimental
+description: net use \\host\ADMIN$ or C$ is a precursor to remote service/file execution.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel_a:
+    CommandLine|contains:
+    - net use
+    - net.exe use
+  sel_b:
+    CommandLine|contains:
+    - \admin$
+    - \c$
+    - \ipc$
+  condition: sel_a and sel_b
+falsepositives:
+- Admin file copy
+level: medium
+tags:
+- attack.lateral_movement
+- attack.t1021.002

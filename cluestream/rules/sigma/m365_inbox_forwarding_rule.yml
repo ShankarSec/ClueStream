@@ -1,0 +1,22 @@
+title: Mailbox Rule Created In Microsoft 365
+id: ac7ef8d5-a0e3-5227-8a01-e8f58da24b14
+status: experimental
+description: Inbox rules and mailbox changes are used to forward or hide mail after account takeover.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  product: m365
+detection:
+  selection:
+    audit_action:
+    - New-InboxRule
+    - Set-InboxRule
+    - Set-Mailbox
+    - UpdateInboxRules
+  condition: selection
+falsepositives:
+- Users creating their own rules
+level: medium
+tags:
+- attack.collection
+- attack.t1114

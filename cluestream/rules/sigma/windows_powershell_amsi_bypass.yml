@@ -1,0 +1,22 @@
+title: PowerShell AMSI Bypass Attempt
+id: 7165f685-8365-5dd1-a112-12c6edc256ae
+status: experimental
+description: Reflection on AmsiUtils / amsiInitFailed disables script scanning before a payload runs.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - amsiInitFailed
+    - AmsiUtils
+    - amsiContext
+  condition: selection
+falsepositives:
+- Security research
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1562.001

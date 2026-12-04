@@ -1,0 +1,23 @@
+title: WMIC Remote Process Creation
+id: d13490e4-5bb1-5c91-ac96-0b9fdb1f81e9
+status: experimental
+description: wmic process call create starts a process locally or on a remote system, a frequent lateral-movement method.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - wmic
+    - process
+    - call
+    - create
+  condition: selection
+falsepositives:
+- Legacy admin scripts
+level: high
+tags:
+- attack.execution
+- attack.t1047

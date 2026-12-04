@@ -1,0 +1,22 @@
+title: PsExec Remote Execution
+id: df5510fd-3b9c-5319-97cd-3295b6e98fd1
+status: experimental
+description: PsExec runs commands on remote hosts and is heavily used for lateral movement.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - psexec.exe
+    - psexec64.exe
+    - paexec
+  condition: selection
+falsepositives:
+- Administrators using Sysinternals
+level: high
+tags:
+- attack.lateral_movement
+- attack.t1021

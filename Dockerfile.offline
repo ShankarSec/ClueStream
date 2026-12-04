@@ -1,0 +1,60 @@
+# =============================================================================
+# CLUESTREAM — Offline-only Docker image
+#
+# Build:  docker build -t cluestream:offline -f Dockerfile.offline .
+# Run:    docker run --rm -v /path/to/logs:/logs cluestream:offline \
+#           analyze /logs --output json,html,txt -o /reports
+#
+# This image contains ZERO network-dependent packages. It is suitable for
+# air-gapped and classified environments where no outbound network access
+# is permitted.
+# =============================================================================
+
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+
+# Install build dependencies
+RUN pip install --no-cache-dir --upgrade pip setuptools wheel
+
+# Copy project source
+COPY . .
+
+# Install CLUESTREAM offline-only (no [live] extra)
+RUN pip install --no-cache-dir .
+
+FROM python:3.11-slim AS runtime
+
+WORKDIR /app
+
+# Create non-root user for security
+RUN groupadd -r cluestream && useradd -r -g cluestream -s /bin/false cluestream
+
+# Copy installed packages from builder
+COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=builder /usr/local/bin/cluestream /usr/local/bin/cluestream
+
+# Copy application source (for reports, rules, data)
+COPY --from=builder /build /app
+
+# Create directories for reports and state
+RUN mkdir -p /reports /app/cluestream_web_state && \
+    chown -R cluestream:cluestream /reports /app/cluestream_web_state
+
+USER cluestream
+
+ENV CLUESTREAM_MODE=offline
+ENV CLUESTREAM_REPORTS_DIR=/reports
+
+EXPOSE 8765
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD python3 -c "import cluestream; print('ok')" || exit 1
+
+ENTRYPOINT ["cluestream"]
+CMD ["--help"]
+
+LABEL org.opencontainers.image.title="ClueStream Offline"
+LABEL org.opencontainers.image.description="Offline security investigation platform"
+LABEL org.opencontainers.image.vendor="ShankarSec"
+LABEL org.opencontainers.image.licenses="MIT"

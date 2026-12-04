@@ -1,0 +1,25 @@
+title: WMIC Loading Remote XSL Stylesheet
+id: 14ac5ba0-8710-5cd1-b6cf-6828977aa013
+status: experimental
+description: wmic /format:<url> executes script embedded in an XSL file.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - wmic
+  sel_fmt:
+    CommandLine|contains:
+    - /format:http
+    - /format:"http
+    - /format:\\
+  condition: selection and sel_fmt
+falsepositives:
+- None known
+level: high
+tags:
+- attack.defense_evasion
+- attack.t1220

@@ -1,0 +1,22 @@
+title: Script Tag In Request Parameter
+id: 36b6c43a-247e-535a-b3cd-cc9e8f0bd943
+status: experimental
+description: Script tags or event handlers inside request parameters indicate cross-site scripting attempts.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: webserver
+detection:
+  selection:
+    request|contains:
+    - <script
+    - '%3cscript'
+    - javascript:alert
+    - onerror=alert
+  condition: selection
+falsepositives:
+- Security scanners
+level: medium
+tags:
+- attack.initial_access
+- attack.t1189

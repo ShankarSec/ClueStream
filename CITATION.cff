@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use CLUESTREAM in your research or work, please cite it."
+title: "CLUESTREAM: Offline and Live Security Investigation and Evidence Intelligence Platform"
+authors:
+  - given-names: Shankar
+    family-names: M
+    orcid: ""
+    affiliation: "Independent"
+version: 1.0.0
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/ShankarSec/ClueStream"
+url: "https://github.com/ShankarSec/ClueStream"
+keywords:
+  - security
+  - soc
+  - incident-response
+  - dfir
+  - log-analysis
+  - mitre-attack
+  - sigma-rules
+  - threat-detection
+  - attack-chain
+  - evidence
+abstract: >-
+  CLUESTREAM converts heterogeneous security logs into evidence-linked
+  investigation reports. It supports offline batch analysis and live HTTP,
+  syslog and drop-folder collection, applies heuristic and Sigma detections,
+  correlates attack chains, maps findings to MITRE ATT&CK, scores risk, and
+  exports human-readable PDF/DOCX briefs through a local dashboard.

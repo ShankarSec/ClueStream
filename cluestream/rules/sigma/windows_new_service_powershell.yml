@@ -1,0 +1,29 @@
+title: Service Created Through PowerShell
+id: 7da3df95-4b39-5414-a1c9-cbb72eb5e941
+status: experimental
+description: New-Service / sc config with a script host binary path gives SYSTEM-level persistence.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel_a:
+    CommandLine|contains:
+    - New-Service
+  sel_b:
+    CommandLine|contains:
+    - binPath
+  sel_c:
+    CommandLine|contains:
+    - powershell
+    - cmd /c
+    - '%comspec%'
+    - \Temp\
+  condition: (sel_a or sel_b) and sel_c
+falsepositives:
+- Installers
+level: high
+tags:
+- attack.persistence
+- attack.t1543.003

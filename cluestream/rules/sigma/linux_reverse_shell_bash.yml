@@ -1,0 +1,21 @@
+title: Reverse Shell Through /dev/tcp
+id: c1b3e4d9-85ff-5bac-9d43-61d161d38f67
+status: experimental
+description: bash redirected to /dev/tcp gives the attacker an interactive remote shell.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+    - /dev/tcp/
+    - bash -i >&
+  condition: selection
+falsepositives:
+- None expected
+level: critical
+tags:
+- attack.execution
+- attack.t1059.004

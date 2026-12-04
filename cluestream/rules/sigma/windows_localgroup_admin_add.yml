@@ -1,0 +1,22 @@
+title: User Added To Local Administrators From Command Line
+id: f75786c3-58dc-59ec-bad0-5ae13dee4c9d
+status: experimental
+description: Adding an account to the local Administrators group grants full control of the host.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains|all:
+    - localgroup
+    - administrators
+    - /add
+  condition: selection
+falsepositives:
+- Helpdesk scripts
+level: high
+tags:
+- attack.privilege_escalation
+- attack.t1098

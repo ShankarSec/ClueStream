@@ -1,0 +1,23 @@
+title: WMI Event Subscription Persistence
+id: 56d5875b-8fe4-5d51-9ffe-dfe1faf0b861
+status: experimental
+description: Permanent WMI subscriptions run code on a trigger and survive reboots.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - __EventFilter
+    - CommandLineEventConsumer
+    - ActiveScriptEventConsumer
+    - FilterToConsumerBinding
+  condition: selection
+falsepositives:
+- Monitoring agents
+level: high
+tags:
+- attack.persistence
+- attack.t1546.003

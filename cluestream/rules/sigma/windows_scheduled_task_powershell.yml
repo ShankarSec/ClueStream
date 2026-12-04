@@ -1,0 +1,31 @@
+title: Scheduled Task Registered Through PowerShell
+id: bf03dddc-2ee5-50a4-ae8e-49fc7a1dfa42
+status: experimental
+description: Register-ScheduledTask / schtasks /create with a script interpreter as the action.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel_create:
+    CommandLine|contains:
+    - Register-ScheduledTask
+    - schtasks /create
+    - schtasks.exe /create
+  sel_act:
+    CommandLine|contains:
+    - powershell
+    - cmd /c
+    - wscript
+    - cscript
+    - mshta
+    - -enc
+  condition: sel_create and sel_act
+falsepositives:
+- Admin automation
+level: medium
+tags:
+- attack.persistence
+- attack.execution
+- attack.t1053.005

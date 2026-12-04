@@ -1,0 +1,18 @@
+title: GitHub Two-Factor Authentication Disabled
+id: a617e995-0e78-56b5-b366-95ab49ded8d6
+status: experimental
+description: Turning off 2FA on a GitHub account weakens protection against takeover.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  product: github
+detection:
+  selection:
+    audit_action|contains: two_factor_authentication.disabled
+  condition: selection
+falsepositives:
+- Account recovery
+level: high
+tags:
+- attack.credential_access
+- attack.t1556

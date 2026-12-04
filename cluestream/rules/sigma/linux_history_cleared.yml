@@ -1,0 +1,25 @@
+title: Shell History Cleared
+id: dff63f17-3bc3-5059-9211-5f28baaf3643
+status: experimental
+description: Clearing shell history hides attacker commands.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+    - history -c
+    - rm ~/.bash_history
+    - rm -f ~/.bash_history
+    - unset HISTFILE
+    - export HISTSIZE=0
+    - '> ~/.bash_history'
+  condition: selection
+falsepositives:
+- Privacy-conscious users
+level: medium
+tags:
+- attack.defense_evasion
+- attack.t1070

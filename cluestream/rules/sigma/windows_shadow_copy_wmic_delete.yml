@@ -1,0 +1,26 @@
+title: Shadow Copies Deleted Via WMIC Or PowerShell
+id: 5932b464-b60c-54e1-8d98-28e2c057eb73
+status: experimental
+description: Deleting shadow copies prevents recovery and precedes encryption.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  sel_a:
+    CommandLine|contains:
+    - shadowcopy delete
+    - Win32_ShadowCopy
+  sel_b:
+    CommandLine|contains:
+    - delete
+    - Remove-WmiObject
+    - Remove-CimInstance
+  condition: sel_a and sel_b
+falsepositives:
+- Backup tooling
+level: critical
+tags:
+- attack.impact
+- attack.t1490

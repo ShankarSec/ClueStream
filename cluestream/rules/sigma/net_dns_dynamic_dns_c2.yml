@@ -1,0 +1,23 @@
+title: Query To Dynamic DNS Provider Domain
+id: 8e6786fe-25ea-5244-beac-ea86124a4b82
+status: experimental
+description: Dynamic-DNS domains are frequently used for malware command-and-control because they are cheap and disposable.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: dns_query
+detection:
+  selection:
+    domain|endswith:
+    - .duckdns.org
+    - .no-ip.org
+    - .ddns.net
+    - .hopto.org
+    - .zapto.org
+  condition: selection
+falsepositives:
+- Home-lab or remote-access tools
+level: low
+tags:
+- attack.command_and_control
+- attack.t1071

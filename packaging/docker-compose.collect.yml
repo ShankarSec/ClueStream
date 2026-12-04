@@ -1,0 +1,32 @@
+# Optional container deployment of CLUESTREAM live + TLS reverse proxy.
+# Build context is the repository root: docker compose -f packaging/docker-compose.collect.yml up -d
+services:
+  cluestream:
+    build:
+      context: ..
+      dockerfile: Dockerfile.live
+    container_name: cluestream
+    restart: unless-stopped
+    environment:
+      CLUESTREAM_CONFIG: /app/config_collect.yaml
+    volumes:
+      - ../config_collect.yaml:/app/config_collect.yaml:ro
+      - ./state:/app/state
+      - ./certs:/etc/ssl/certs:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:8765:8765"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:5140:5140/udp"
+
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: cluestream-proxy
+    restart: unless-stopped
+    depends_on:
+      - cluestream
+    volumes:
+      - ./nginx-cluestream.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/ssl/certs:ro
+    ports:
+      - "443:443"

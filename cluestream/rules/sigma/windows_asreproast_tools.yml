@@ -1,0 +1,22 @@
+title: AS-REP Roasting Tool Command Line
+id: b9617a10-7d59-5ba6-a136-bbb28bc8b69c
+status: experimental
+description: Rubeus asreproast / GetNPUsers harvest AS-REP hashes of accounts without pre-auth.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - asreproast
+    - GetNPUsers
+    - Get-ASREPHash
+  condition: selection
+falsepositives:
+- Authorised tests
+level: high
+tags:
+- attack.credential_access
+- attack.t1558.004

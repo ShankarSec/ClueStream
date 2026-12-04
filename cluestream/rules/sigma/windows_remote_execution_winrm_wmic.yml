@@ -1,0 +1,27 @@
+title: Remote Command Execution Via WinRM / WMIC / SC
+id: 8f81a0ef-b81c-59d5-a957-666116afdc00
+status: experimental
+description: 'winrs, Invoke-Command -ComputerName, wmic /node: and sc \\host run code on another machine.'
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+    - 'winrs '
+    - Invoke-Command -ComputerName
+    - Enter-PSSession -ComputerName
+    - 'wmic /node:'
+    - sc \\
+    - 'schtasks /s '
+    - 'schtasks.exe /s '
+  condition: selection
+falsepositives:
+- Admin automation
+level: high
+tags:
+- attack.lateral_movement
+- attack.execution
+- attack.t1021.006

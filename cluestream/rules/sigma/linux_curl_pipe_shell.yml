@@ -1,0 +1,19 @@
+title: Remote Script Piped Straight Into A Shell
+id: 3c9d8e17-5a2f-4b6c-b0a3-9e4f1d7c2a03
+status: stable
+description: curl or wget output piped into sh/bash, a common way to run unreviewed remote code.
+logsource:
+  product: linux
+detection:
+  keywords:
+    - '*curl *|*sh*'
+    - '*curl *| bash*'
+    - '*wget *|*sh*'
+    - '*wget -O- *|*sh*'
+  condition: keywords
+falsepositives:
+  - Legitimate installer one-liners run by administrators
+level: high
+tags:
+  - attack.execution
+  - attack.t1059

@@ -1,0 +1,31 @@
+title: Python Or Perl Reverse Shell
+id: 3bd2d106-cc37-5fad-b04e-e45d5cb9eabc
+status: experimental
+description: socket + dup2 / pty.spawn one-liners.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  sel_a:
+    CommandLine|contains:
+    - python
+    - perl
+  sel_b:
+    CommandLine|contains:
+    - socket
+    - pty.spawn
+  sel_c:
+    CommandLine|contains:
+    - dup2
+    - pty.spawn
+    - /bin/sh
+    - /bin/bash
+  condition: sel_a and sel_b and sel_c
+falsepositives:
+- None known
+level: critical
+tags:
+- attack.execution
+- attack.t1059.006

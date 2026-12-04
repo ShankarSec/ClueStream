@@ -1,0 +1,23 @@
+title: Netcat Executing A Shell
+id: 6ff8fb03-6350-5668-a37f-ff27367be746
+status: experimental
+description: netcat with -e/-c spawns a shell on a network connection.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: process_creation
+  product: linux
+detection:
+  selection:
+    CommandLine|contains:
+    - nc -e /bin/
+    - ncat -e /bin/
+    - nc -c sh
+    - ncat --exec /bin/
+  condition: selection
+falsepositives:
+- None expected
+level: critical
+tags:
+- attack.execution
+- attack.t1059.004

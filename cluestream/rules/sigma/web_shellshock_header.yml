@@ -1,0 +1,21 @@
+title: Shellshock Pattern In Request
+id: f0a60de1-a2df-5ca7-9635-889c210fa00d
+status: experimental
+description: The '() { :; };' prefix is the signature of Shellshock (CVE-2014-6271) command injection.
+author: CLUESTREAM project
+date: '2026-11-10'
+logsource:
+  category: webserver
+detection:
+  selection:
+    request|contains:
+    - () { :;};
+    - () { :; };
+    - ()%20%7b%20:;%20};
+  condition: selection
+falsepositives:
+- Scanners
+level: critical
+tags:
+- attack.initial_access
+- attack.t1190

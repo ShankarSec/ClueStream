@@ -1,0 +1,23 @@
+title: Privileged Pod Created
+id: c7a0b341-d759-5257-a5bc-868d1a2a4291
+status: experimental
+description: A pod with privileged securityContext or hostPID/hostNetwork can escape to the node.
+author: CLUESTREAM project
+date: '2026-11-11'
+logsource:
+  product: kubernetes
+detection:
+  selection:
+    audit_action: create:pods
+  sel_priv:
+    object|contains:
+    - privileged
+    - hostpid
+    - hostnetwork
+  condition: selection and sel_priv
+falsepositives:
+- CNI / storage drivers
+level: high
+tags:
+- attack.privilege_escalation
+- attack.t1610
